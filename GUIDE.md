@@ -138,7 +138,7 @@ You also need two wall screws, solder, some heat shrink tube, and a multimeter.
 | File | Part | Weight |
 |---|---|---|
 | `1a_back_panel_qr.stl` and `1b_tail.stl` | Back panel with the two codes, tail | about 40 g together, with supports |
-| `2_body.stl` | Body | 163 g with supports |
+| `2_body.stl` | Body | about 160 to 167 g with supports, depends on the slicer |
 | `3_legs.stl` | Two legs | 29 g with supports |
 | `4_eye_covers.stl` | Eye covers, two pairs, one is spare | 1 g |
 | `5_contact_bridge.stl` | Bridge that holds the box header | 2 g |
@@ -171,7 +171,7 @@ Settings for all parts: 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15 % infill. The 
 
 **The body:** watch the first layer, it stands on a narrow rim. Afterward pull the supports out through the open back with long pliers. Wear eye protection, and be careful with the thin edges of the openings.
 
-Body file changed on 29 December 2026: the eyes are open now. If you have printed the older one, cut the thin wall in front of the eye LED away before you put the LED in. Wear eye protection.
+Body file changed on 29 December 2026: open eyes, simpler inside, and a little more room for the eye LED. An owl printed from an older file still works. If its cover does not sit flat, the LED touches it: sand the back of the cover a little. If you have printed the very first file, cut the thin wall in front of the eye LED away before you put the LED in. Wear eye protection.
 
 ## 3. Wires
 ![Wiring diagram](guide/wiring.png)
@@ -227,13 +227,13 @@ Connect the owl as in part 1, or stay on the owl's own Wi-Fi, open `4.3.2.1` and
 
 - **Left (or top), the open body from behind:** the orange bridge is glued to the two screw posts and holds the box header. One cable goes to each LED seat (1, 5, 9 and 2, 6, 10), one to the first eye (3, 7, 8).
 - **Right (or bottom), the solder side of the box header, seen from inside the owl:** slot up, the contacts 1, 3, 5, 7, 9 are above and 2, 4, 6, 8, 10 below. This is the usual order, not compared with a real part. **Check each pin with the beeper of a multimeter:** if it says something else than the picture, the beeper is right.
-- **Lead the two LED cables down the front wall, between the two LED seats,** and solder them to the lower end of the strips. There they take no light. Behind the box header keep all wires short and close together.
+- **Keep the middle of the head free: the light for the beams above the head crosses there.** Bend all wires flat against the back of the box header and lead them out to both sides, along the arms of the bridge to the screw posts. From there go forward along the outer wall of the head. Then lead the two LED cables down the front wall between the two LED seats and solder them to the lower end of the strips. Fix the wires with small drops of glue. Cut the wires for the LED seats 18 cm long, for the first eye 10 cm, between the two eyes 6 cm.
 
 **Step by step.** The large numbers in this picture are the steps below.
 
-![Step 1: LED boards in the eye tubes, the cable 3, 7, 8 comes from the box header to the first DIN, then from the first DOUT to the second DIN. Step 2: two LED strips in their seat. Step 5: ESP in its seat, the wires cross and go to the pins. Step 6: contact bridge with the box header](guide/details.png)
+![Step 1: LED boards in their holes in the flat inner wall, the cable 3, 7, 8 comes from the box header to the first DIN, then from the first DOUT to the second DIN. Step 2: two LED strips in their seat. Step 5: ESP in its seat, the wires cross and go to the pins. Step 6: contact bridge with the box header](guide/details.png)
 
-1. **Eyes:** put each LED board into its tube from behind. The two small parts on the board go into the notches. Push the cover in from the front, tilted under the brow. Use a small drop of glue. The numbers 3, 7 and 8 in this picture are contacts of the box header, not pins of the ESP. The orange bridge is glued in later, in step 6.
+1. **Eyes:** put each LED board into its hole in the flat inner wall from behind. The two small parts on the board go into the notches. Push the cover in from the front, tilted under the brow. The cover must not touch the LED. Use a small drop of glue. The numbers 3, 7 and 8 in this picture are contacts of the box header, not pins of the ESP. The orange bridge is glued in later, in step 6.
 2. **LED strips:** stick two strips side by side into each seat, arrows up.
 3. **Test again** before you glue anything else.
 4. **Tail** from below and **legs** from the front, with glue.

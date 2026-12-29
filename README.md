@@ -40,7 +40,7 @@ You print it, solder a few wires and control it from any phone. No app, no accou
 ![The owl with its wings of light above a sofa](pictures/room.jpg)
 *How big it is: the owl is 23 cm high, the wings of light are about 1 m wide. Made with AI from the 3D model. Not a photo.*
 
-**[Turn the owl in 3D](3d/whole_owl.stl)** · [All parts in 3D](3D_MODELS.md)
+**[Turn the owl in 3D](3d/whole_owl.stl)** · [All parts in 3D](3D_MODELS.md) · [Files to edit (STEP)](3D_MODELS.md#files-to-edit)
 
 ## What it can do
 
