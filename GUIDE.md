@@ -88,6 +88,7 @@ If you switched the owl off on the page, it stays dark when you plug it in again
 | The wings go down instead of up | **Settings > Check the LEDs > Swap up and down** |
 | A part of one wing stays dark | **Settings > Check the LEDs** shows which light is broken |
 | The owl flickers or restarts | The USB adapter is too weak. Use one with 2 A or more, or choose a lower limit in **Settings > Power limit** |
+| You built the owl yourself, and the Wi-Fi or the start is bad | See [Wi-Fi or start problems](#7-wi-fi-or-start-problems) |
 | The light is dimmer than it should be | Check the brightness, and that **Settings > Power limit** says **No limit** |
 
 **Reset the Wi-Fi settings:** unplug the owl, take out the two screws of the back panel and take it off. Plug the USB cable into the panel alone and press the small BOOT button on the board 8 times quickly. It worked when the Wi-Fi `filin` shows up on your phone. Your scenes stay.
@@ -118,7 +119,7 @@ You need a 3D printer with a bed of 256 x 256 mm, a soldering iron, and an eveni
 | 3 | Round WS2812B boards, 10 mm, one LED each | 2 | The eyes | $0.32 | 100 for $15.99 |
 | 4 | Plug FC-10P, 2 x 5 contacts, 2.54 mm | 1 | On the back panel. Closing the panel makes the connection | $0.52 | 25 for $12.91 |
 | 5 | Box header DC3-10P, 2 x 5, 2.54 mm, straight | 1 | In the body, takes the plug | $0.29 | 36 for $10.34 |
-| 6 | Flat cable, 10 wires, 28 AWG, 1.27 mm spacing | 10 cm, buy 15 | From the board to the plug | $0.40 | 3 m for $7.98 |
+| 6 | Flat cable, 10 wires, 28 AWG, 1.27 mm spacing | 12 cm, buy 15 | From the board to the plug | $0.40 | 3 m for $7.98 |
 | 7 | M3 screws with a round head, 10 or 12 mm | 2 | Close the back panel. Not longer than 13 mm, head up to 7 mm wide | $0.32 | 50 for about $8 |
 | 8 | Thin wire, about 26 AWG, three colors | about 2 m | From the LEDs to the box header | $0.50 | set for about $12 * |
 | 9 | PLA or PETG, dark | about 230 g | Body, legs, tail, panel, bridge | $3.22 | 1 kg for $13.99 |
@@ -128,7 +129,7 @@ You need a 3D printer with a bed of 256 x 256 mm, a soldering iron, and an eveni
 
 If you have nothing at home and buy every pack, you pay about $130 once. Many parts are then left over, so share them with a friend or look for single pieces. Prices change, and * is an estimate.
 
-You also need two wall screws, solder, and a multimeter.
+You also need two wall screws, solder, some heat shrink tube, and a multimeter.
 
 **To print**
 
@@ -171,26 +172,28 @@ Settings for all parts: 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15 % infill. The 
 ## 3. Wires
 ![Wiring diagram](guide/wiring.png)
 
-The drawing shows which wire goes to which pin. Here you see where the pins sit on the board:
+The small numbers are the ten contacts of the plug. The same number below the line is the same contact on the side of the body. Here you see where the pins sit on the board:
 
 ![Pins of the ESP32-C3 Super Mini, seen from the side with the buttons](guide/board_pins.png)
 
-You look at the side with the buttons, the USB socket is at the top. The red block at the other end is the antenna. **Always follow the letters printed on your own board.** Many pinout pictures from shops show the back of the board: there left and right are swapped.
+You look at the side with the buttons, the USB socket is at the top. The red block at the other end is the antenna. Use a board without soldered pin strips: metal beside the antenna can stop the Wi-Fi. **Always follow the letters printed on your own board.** Many pinout pictures from shops show the back of the board: there left and right are swapped.
 
-- The two strips of one seat work together: join their DIN, their 5V and their G.
+- **Three small cables with three wires each** go from the box header to the LEDs, without joints on the way. LED seat on pin 6: contacts **1, 5, 9**. LED seat on pin 7: **2, 6, 10**. Eyes: **3, 7, 8**.
+- The two strips of one seat work together: join their DIN, their 5V and their G with short wires at the bottom.
 - One seat goes to pin **6**, the other to pin **7**. If you swap them, you can correct it later on the page.
 - The arrows on the strips point **up**, so DIN is at the bottom.
-- Eyes: pin **5** to DIN of the first eye, DOUT of the first to DIN of the second.
-- All 5V go to **5V** of the ESP, all G go to **G**.
+- Eyes: pin **5** to DIN of the first eye, DOUT of the first to DIN of the second. The letters are on the back of the round boards. 5V and GND go from the first eye to the second in the same way.
+- **At the ESP:** twist the three 5V wires into one end, solder it and cover it with heat shrink tube. Only this one end goes into the hole **5V**. Do the same with the three G wires and the hole **G**. On the LEDs, G is called GND.
 - **The plug:** everything between the ESP and the body goes through it. How to build it in: [the plug, step by step](docs/panel_plug.md).
 - The order of the contacts differs between strips. Follow the letters on your strip, not the drawing.
 
-**The ten wires of the flat cable.** Wire 1 is the red edge.
+**The ten wires of the flat cable.** **Count from the red edge:** the red wire is 1, the other edge is 10. Count wire 4 too, then cut it off.
 
 | Wires | Use |
 |---|---|
 | 1, 2, 3 | 5V |
-| 4, 5, 6, 7 | G |
+| 4 | not used, cut it off |
+| 5, 6, 7 | G |
 | 8 | pin 5, eyes |
 | 9 | pin 6, one LED seat |
 | 10 | pin 7, the other LED seat |
@@ -214,15 +217,28 @@ No port to choose? Hold the BOOT button on the board while you plug it in.
 Connect the owl as in part 1, or stay on the owl's own Wi-Fi, open `4.3.2.1` and tap **Use the owl's own Wi-Fi** (you can connect it later in **Settings**). Go to **Settings > Check the LEDs** and step through all 14 pairs. Every pair must light up on both strips. Repair now, it is much harder later.
 
 ## 6. Put it together
-![ESP seat, eye tubes and LED seats](guide/details.png)
+The numbers in the picture are the steps below.
+
+![Step 1: LED boards in the eye tubes, from the first DOUT to the second DIN. Step 2: two LED strips in their seat. Step 5: ESP in its seat, the wires cross and go to the pins. Step 6: contact bridge with the box header](guide/details.png)
 
 1. **Eyes:** put each LED board into its tube from behind. The two small parts on the board go into the notches. Push the cover in from the front, tilted under the brow. Use a small drop of glue.
 2. **LED strips:** stick two strips side by side into each seat, arrows up.
 3. **Test again** before you glue anything else.
 4. **Tail** from below and **legs** from the front, with glue.
-5. **ESP:** antenna end under the lip, then press the USB end down until it clicks. Put the plug into its holder and the flat cable under the two bridges. Split the end of the cable below the second bridge: the 5V and G wires pass the lip of the ESP seat on one side, the three signal wires on the other, each on the side where its pins are. **No wire over the middle of the lip:** the Wi-Fi antenna sits there. The four small walls beside the cable stay empty.
+5. **ESP:** antenna end under the lip, then press the USB end down until it clicks. Put the plug into its holder and the flat cable under the two bridges. Below the second bridge split the end of the cable: the 5V and G wires in one group, the three signal wires in the other. **The two groups cross there**, as in the picture. Then lead them **around the ESP seat**, one group on each side, and in to their pins from the side. **Keep all wires away from the lip:** the Wi-Fi antenna sits under it, and metal beside it can stop the Wi-Fi. Pins 20, 21 and 0 next to it stay empty. The four small walls beside the cable stay empty.
 6. **Socket in the body:** glue in the contact bridge with the box header, [step by step here](docs/panel_plug.md).
 7. **Close it:** hook the panel in at the bottom, swing it shut and put in the two screws. Do not squeeze a wire. Nothing may hang between the LED seats and the side openings, or it throws a shadow on the wings.
 
 Now go to [part 1](#part-1-use-your-owl).
+
+## 7. Wi-Fi or start problems
+First try the board alone, without the flat cable. If it works then, a wire is the reason. Unplug the USB cable before you change anything.
+
+| Problem | What to do |
+|---|---|
+| The Wi-Fi `filin` does not show up, is weak or drops | Keep pins **20, 21 and 0** empty. They sit beside the antenna, and a wire, solder or a pin strip there can stop the Wi-Fi. Lead all wires around the ESP seat |
+| The board does not start with the wires on | Keep pins **2, 8 and 9** empty. The chip reads them when it starts, and a wrong level there can stop it. Then check that 5V and G are not joined |
+| It starts, but restarts when the LEDs get bright | The USB adapter is too weak, or a 5V or G joint is bad. Use 2 A or more |
+| Nothing happens after plugging in | Do not hold the BOOT button while you plug it in: the board then waits for new software. Unplug it and try again |
+| The Wi-Fi is still bad with the board alone | Set `WIFI_LOW_POWER` to `1` near the top of `filin.ino` and upload again. It helps some boards with a poor antenna. If not, try another board |
 
