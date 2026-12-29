@@ -105,6 +105,10 @@ You need a 3D printer with a bed of 256 x 256 mm, a soldering iron, and an eveni
 
 **One owl costs about $15 in parts, or $28 with the USB adapter.**
 
+![The board, ESP32-C3 Super Mini](guide/board.jpg)
+
+**This is part 1, the board. It must be an ESP32-C3 Super Mini.** It has 8 holes on each side. The ESP32-C6 Super Mini looks almost the same, but usually has 10. It does not work here: another chip, and too long for its seat.
+
 **To buy** (prices in US dollars, found in online shops on 28 December 2026, without tax and shipping)
 
 | No. | Part | Amount | What it is for | Cost in one owl | Pack used for the price |
@@ -167,7 +171,11 @@ Settings for all parts: 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15 % infill. The 
 ## 3. Wires
 ![Wiring diagram](guide/wiring.png)
 
-The drawing shows which pins to use, not where they sit on the board.
+The drawing shows which wire goes to which pin. Here you see where the pins sit on the board:
+
+![Pins of the ESP32-C3 Super Mini, seen from the side with the buttons](guide/board_pins.png)
+
+You look at the side with the buttons, the USB socket is at the top. The red block at the other end is the antenna. **Always follow the letters printed on your own board.** Many pinout pictures from shops show the back of the board: there left and right are swapped.
 
 - The two strips of one seat work together: join their DIN, their 5V and their G.
 - One seat goes to pin **6**, the other to pin **7**. If you swap them, you can correct it later on the page.
