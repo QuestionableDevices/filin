@@ -189,12 +189,12 @@ You look at the side with the buttons, the USB socket is at the top. The red blo
 - **The plug:** everything between the ESP and the body goes through it. How to build it in: [the plug, step by step](docs/panel_plug.md).
 - The order of the contacts differs between strips. Follow the letters on your strip, not the drawing.
 
-**The ten wires of the flat cable.** **Count from the red edge:** the red wire is 1, the other edge is 10. Count wire 4 too, then cut it off.
+**The ten wires of the flat cable.** **Count from the red edge:** the red wire is 1, the other edge is 10. Wire 4 is not used: count it too, but do not strip or solder its end.
 
 | Wires | Use |
 |---|---|
 | 1, 2, 3 | 5V |
-| 4 | not used, cut it off |
+| 4 | not used |
 | 5, 6, 7 | G |
 | 8 | pin 5, eyes |
 | 9 | pin 6, one LED seat |

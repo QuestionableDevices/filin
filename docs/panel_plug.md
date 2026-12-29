@@ -15,12 +15,12 @@ Closing the back panel makes the connection. No loose wires cross the inside, an
 The slot of the box header and the key of the plug point **up**, so the panel cannot go on the wrong way round. Both lean by about 4 degrees on purpose, because the panel swings shut in an arc.
 
 ## Contacts
-**Count from the red edge:** the red wire is 1, the other edge is 10. Count wire 4 too, then cut it off.
+**Count from the red edge:** the red wire is 1, the other edge is 10. Wire 4 is not used: count it too, but do not strip or solder its end.
 
 | Wires | Use |
 |---|---|
 | 1, 2, 3 | 5V |
-| 4 | not used, cut it off |
+| 4 | not used |
 | 5, 6, 7 | G |
 | 8 | pin 5, eyes |
 | 9 | pin 6, one LED seat |
