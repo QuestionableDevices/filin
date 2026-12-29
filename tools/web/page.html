@@ -36,13 +36,14 @@ p{margin:0 0 12px;color:var(--soft);font-size:15px}p b{color:var(--text);font-we
 .stage{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:env(safe-area-inset-top) 0 8px}
 .bar{position:absolute;z-index:1;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #link{font-size:14px;color:var(--soft)}#link.lost{color:var(--bad)}
+/*MIC*/#ears{background:#c62d1f;color:#fff;font-size:14px;font-weight:600;border-radius:14px;padding:4px 12px;white-space:nowrap}/*END*/
 #power{pointer-events:auto;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(28,26,31,.85)}
 #power svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #power[aria-pressed=true]{background:var(--glow);color:var(--on-glow);box-shadow:none}
 canvas.owl{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#030304;cursor:pointer}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.grid4 button{padding:8px 2px;font-size:15px}
+.grid4 button{padding:8px 2px;font-size:15px}.grid4.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .scene{padding:0;text-align:left;overflow:hidden;display:block;position:relative}
 .scene canvas{display:block;width:100%;height:auto;background:#030304}
 .scene span{display:block;padding:9px 12px 11px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -88,7 +89,7 @@ details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 details>div{padding-bottom:16px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#121014;border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
 nav div{max-width:488px;margin:0 auto;display:flex;gap:8px}
-nav button{flex:1;background:none;color:var(--soft);min-height:52px}
+nav button{flex:1;padding:8px 4px;background:none;color:var(--soft);min-height:52px}
 nav button[aria-selected=true]{color:var(--text);font-weight:650;background:var(--up)}
 #keep{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;max-width:488px;margin:0 auto;background:var(--up);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 30px #000a}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:488px;margin:0 auto;background:var(--text);color:#17141a;border-radius:14px;padding:13px 16px;text-align:center}
@@ -99,6 +100,7 @@ nav button[aria-selected=true]{color:var(--text);font-weight:650;background:var(
 .net{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:56px;margin-bottom:8px;font-weight:550}
 .net i{display:flex;gap:3px;align-items:flex-end;height:16px;flex:none}.net i b{width:4px;border-radius:2px;background:var(--line)}.net i b.y{background:var(--text)}
 .addr{display:block;font-size:26px;font-weight:650;letter-spacing:-.01em;color:var(--text);margin:2px 0}
+.auto{font-size:14px;margin:10px 0 0}.auto button{min-height:0;padding:10px 4px;margin:-10px 0;background:none;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .err{color:var(--bad);font-size:15px;margin:-4px 0 12px}
 #qr canvas{display:block;margin:0 auto 12px;border-radius:12px;image-rendering:pixelated;width:232px;height:232px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{padding-right:12px;white-space:nowrap}
@@ -110,49 +112,51 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border
 <!--DEMO-->
 <div class="wrap">
  <div class="stage">
-  <div class="bar"><span id="link" role="status">Connecting</span><button id="power" aria-pressed="false" aria-label="Lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg></button></div>
-  <canvas class="owl" id="owl" width="663" height="438" role="img" aria-label="Preview of the lamp and its light on the wall. Tap the light or an eye to pick its color."></canvas>
+  <div class="bar"><span id="link" role="status" data-t="wait">Connecting</span><!--MIC--><span id="ears" role="status" hidden data-t="mOn">Microphone is on</span><!--END--><button id="power" aria-pressed="false" data-a="light0" aria-label="Lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg></button></div>
+  <canvas class="owl" id="owl" width="663" height="438" role="img" data-a="prev" aria-label="Preview of the lamp and its light on the wall. Tap the light or an eye to pick its color."></canvas>
  </div>
 
  <main id="tab-perform" role="tabpanel">
-  <div class="big"><label for="master">Brightness <output></output></label><input type="range" id="master" min="5" max="100"></div>
+  <div class="big"><label for="master" data-t="master">Brightness <output></output></label><input type="range" id="master" min="5" max="100"></div>
   <section class="tip" id="addTip" hidden>
-   <div class="home"><img class="ico" src="/icon.png" alt=""><div><h2>Keep the owl one tap away</h2><p>Put it on your home screen. No app store.</p></div></div>
+   <div class="home"><img class="ico" src="/icon.png" alt=""><div><h2 data-t="addH">Keep the owl one tap away</h2><p data-t="addP">Put it on your home screen. No app store.</p></div></div>
    <ol id="addSteps"></ol>
-   <button class="wide" id="addDone">Got it</button>
+   <button class="wide" id="addDone" data-t="addOk">Got it</button>
   </section>
-  <h2>Scenes</h2>
+  <h2 data-t="scenes">Scenes</h2>
   <div class="grid2" id="scenes"></div>
-  <h2>Moves</h2>
-  <div class="grid4"><button data-do="flap">Flap</button><button data-do="blink">Blink</button><button data-do="wink">Wink</button><button data-do="startle">Startle</button></div>
-  <div class="row" style="margin-top:14px"><span id="showL">Change scenes by itself</span><button class="switch" role="switch" id="show" aria-labelledby="showL"></button></div>
-  <div class="slider" id="showBox"><label for="showSec">Every <output></output></label><input type="range" id="showSec" min="5" max="120" step="5"></div>
+  <h2 data-t="moves">Moves</h2>
+  <div class="grid4" id="moves"><button data-do="flap" data-t="flap">Flap</button><button data-do="blink" data-t="blink">Blink</button><button data-do="wink" data-t="wink">Wink</button><button data-do="startle" data-t="startle">Startle</button></div>
+  <div class="row" style="margin-top:14px"><span id="showL" data-t="showL">Change scenes by itself</span><button class="switch" role="switch" id="show" aria-labelledby="showL"></button></div>
+  <div class="slider" id="showBox"><label for="showSec" data-t="every">Every <output></output></label><input type="range" id="showSec" min="5" max="120" step="5"></div>
  </main>
 
  <main id="tab-design" role="tabpanel" hidden>
-  <h2 style="margin-top:14px">Color</h2>
-  <div class="pick" id="side"><button data-s="b">Wings</button><button data-s="0">Left</button><button data-s="1">Right</button><button data-s="e">Eyes</button></div>
-  <p id="rainbowNote" hidden>Rainbow makes its own wing colors. Pick another movement to use yours.</p>
+  <h2 style="margin-top:14px" data-t="color">Color</h2>
+  <div class="pick" id="side"><button data-s="b" data-t="wings">Wings</button><button data-s="0" data-t="left">Left</button><button data-s="1" data-t="right">Right</button><button data-s="e" data-t="eyes">Eyes</button></div>
+  <p id="rainbowNote" hidden data-t="rainN">Rainbow makes its own wing colors. Pick another movement to use yours.</p>
   <div class="sw" id="sw"></div>
-  <div class="slider"><label for="hue">Hue <output></output></label><input type="range" id="hue" min="0" max="359" style="--track:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)"></div>
-  <div class="slider"><label for="white">White <output></output></label><input type="range" id="white" min="0" max="100"></div>
-  <div class="slider"><label for="light">Color brightness <output></output></label><input type="range" id="light" min="0" max="100"></div>
-  <h2>Movement</h2>
+  <div class="slider"><label for="hue" data-t="hue">Hue <output></output></label><input type="range" id="hue" min="0" max="359" style="--track:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)"></div>
+  <div class="slider"><label for="white" data-t="white">White <output></output></label><input type="range" id="white" min="0" max="100"></div>
+  <div class="slider"><label for="light" data-t="light">Color brightness <output></output></label><input type="range" id="light" min="0" max="100"></div>
+  <h2 data-t="move">Movement</h2>
   <div class="grid4" id="fx"></div>
+  <!--MIC--><section class="tip" id="micAsk" hidden><p data-t="mAsk">Beat and Level follow music. For that the owl needs its microphone, and it is off.</p><button class="wide" id="micYes" data-t="mYes">Turn the microphone on</button></section>
+  <p id="micPrev" style="margin:12px 0 0" data-t="mPrev" hidden>The preview shows a sample beat. It cannot hear the room.</p><!--END-->
   <div style="height:16px"></div>
-  <div class="slider" id="speedBox"><label for="speed">Speed <output></output></label><input type="range" id="speed" min="0" max="100"></div>
-  <div class="slider" id="depthBox"><label for="depth">Contrast <output></output></label><input type="range" id="depth" min="0" max="100"></div>
-  <details id="single"><summary>Color single lights</summary><div>
-   <p>Each wing has 7 lights. 1 raises the wing, 7 lays it flat. Pick one, then choose its color above.</p>
+  <div class="slider" id="speedBox"><label for="speed" data-t="speed">Speed <output></output></label><input type="range" id="speed" min="0" max="100"></div>
+  <div class="slider" id="depthBox"><label for="depth" data-t="depth">Contrast <output></output></label><input type="range" id="depth" min="0" max="100"></div>
+  <details id="single"><summary data-t="single">Color single lights</summary><div>
+   <p data-t="singleP">Each wing has 7 lights. 1 raises the wing, 7 lays it flat. Pick one, then choose its color above.</p>
    <div class="pick" id="pair"></div>
-   <div class="field"><label for="hex">Color code</label><input type="text" id="hex" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+   <div class="field"><label for="hex" data-t="hexL">Color code</label><input type="text" id="hex" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
   </div></details>
-  <details><summary>Balance and blinking</summary><div>
-   <div class="slider"><label for="eb">Eyes <output></output></label><input type="range" id="eb" min="0" max="100"></div>
-   <div class="slider"><label for="lb">Left wing <output></output></label><input type="range" id="lb" min="0" max="100"></div>
-   <div class="slider"><label for="rb">Right wing <output></output></label><input type="range" id="rb" min="0" max="100"></div>
-   <div class="row"><span id="blinkL">Blink by itself</span><button class="switch" role="switch" id="blink" aria-labelledby="blinkL"></button></div>
-   <div class="slider" id="blinkBox"><label for="blinkSec">About every <output></output></label><input type="range" id="blinkSec" min="3" max="60"></div>
+  <details><summary data-t="bal">Balance and blinking</summary><div>
+   <div class="slider"><label for="eb" data-t="eyes">Eyes <output></output></label><input type="range" id="eb" min="0" max="100"></div>
+   <div class="slider"><label for="lb" data-t="wingL">Left wing <output></output></label><input type="range" id="lb" min="0" max="100"></div>
+   <div class="slider"><label for="rb" data-t="wingR">Right wing <output></output></label><input type="range" id="rb" min="0" max="100"></div>
+   <div class="row"><span id="blinkL" data-t="blinkL">Blink by itself</span><button class="switch" role="switch" id="blink" aria-labelledby="blinkL"></button></div>
+   <div class="slider" id="blinkBox"><label for="blinkSec" data-t="about">About every <output></output></label><input type="range" id="blinkSec" min="3" max="60"></div>
   </div></details>
  </main>
 
@@ -162,67 +166,174 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border
    <p id="netText"></p>
    <button class="wide" id="netBtn"></button>
   </section>
-  <h2>Open it on another phone</h2>
+  <h2 data-t="share">Open it on another phone</h2>
   <p id="shareText"></p>
-  <div id="qr" hidden><canvas width="1" height="1" aria-label="QR code"></canvas></div>
-  <button id="qrBtn" class="wide">Show the code</button>
-  <button id="addBtn" class="wide" style="margin-top:8px">Put the owl on the home screen</button>
-  <h2>More</h2>
-  <details><summary>Without a phone</summary><div>
-   <p>Switch the power on, then within 3 seconds off and on again: next scene. Each quick repeat moves on.</p>
-   <p>Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.</p>
-   <table><tr><td>Button, 1 press</td><td>Next scene</td></tr><tr><td>2 presses</td><td>Wing flap</td></tr><tr><td>3 presses</td><td>Lights on or off</td></tr><tr><td>Hold</td><td>Brighter or dimmer</td></tr><tr><td>8 presses</td><td>Reset all Wi-Fi settings</td></tr></table>
+  <div id="qr" hidden><canvas width="1" height="1" data-a="qrA" aria-label="QR code"></canvas></div>
+  <button id="qrBtn" class="wide" data-t="qrShow">Show the code</button>
+  <button id="addBtn" class="wide" style="margin-top:8px" data-t="addBtn">Put the owl on the home screen</button>
+  <!--MIC--><section id="micBox" hidden><h2 data-t="mic">Microphone</h2>
+   <div class="row"><span id="micL" data-t="mSw">Use the microphone</span><button class="switch" role="switch" id="micSw" aria-labelledby="micL"></button></div>
+   <p data-t="mP1">Only for the movements Beat and Level. It listens only while one of them is showing, and then you see a red sign at the top.</p><p data-t="mP2">The owl turns the sound into loudness and beat and throws it away at once. Nothing is recorded, saved or sent.</p></section><!--END-->
+  <h2><label for="lang" data-t="lang">Language</label></h2>
+  <select id="lang"></select>
+  <p class="auto" hidden></p>
+  <h2 data-t="more">More</h2>
+  <details><summary data-t="noPh">Without a phone</summary><div>
+   <p data-t="noPh1">Switch the power on, then within 3 seconds off and on again: next scene. Each quick repeat moves on.</p>
+   <p id="btnNote" data-t="noPh2">Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.</p>
+   <table><tr><td data-t="b1">Button, 1 press</td><td data-t="b1t">Next scene</td></tr><tr><td data-t="b2">2 presses</td><td data-t="b2t">Wing flap</td></tr><tr><td data-t="b3">3 presses</td><td data-t="b3t">Lights on or off</td></tr><tr><td data-t="bH">Hold</td><td data-t="bHt">Brighter or dimmer</td></tr><tr><td data-t="b8">8 presses</td><td data-t="b8t">Reset all Wi-Fi settings</td></tr></table>
   </div></details>
-  <details><summary>The owl's own Wi-Fi</summary><div>
-   <p>Used for the first start, and when the home Wi-Fi is not there.</p>
-   <p>If you change the name or password, the code on the back of the lamp stops working. 8 presses on the board's BOOT button, behind the back panel, bring the old ones back.</p>
-   <p id="passNote" hidden><b>It still has its starting password.</b> Anyone who guesses it can control the lamp.</p>
-   <div class="field"><label for="ssid">Name</label><input type="text" id="ssid" maxlength="31" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
-   <div class="field"><label for="pass">New password, at least 8 characters</label><input type="text" id="pass" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
-   <button id="wifiSave" class="wide">Save and restart</button>
+  <details><summary data-t="own">The owl's own Wi-Fi</summary><div>
+   <p data-t="own1">Used for the first start, and when the home Wi-Fi is not there.</p>
+   <p data-t="own2">If you change the name or password, the code on the back of the lamp stops working. 8 presses on the board's BOOT button, behind the back panel, bring the old ones back.</p>
+   <p id="passNote" hidden data-t="ownPw"><b>It still has its starting password.</b> Anyone who guesses it can control the lamp.</p>
+   <div class="field"><label for="ssid" data-t="ssid">Name</label><input type="text" id="ssid" maxlength="31" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+   <div class="field"><label for="pass" data-t="newPw">New password, at least 8 characters</label><input type="text" id="pass" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+   <button id="wifiSave" class="wide" data-t="wSave">Save and restart</button>
   </div></details>
-  <details><summary>First scenes</summary><div>
-   <p>Brings back the 8 scenes of a new owl. Wi-Fi and other settings stay.</p>
-   <button id="firstBtn" class="wide">Bring back the 8 first scenes</button>
-   <div id="firstAsk" hidden><p role="alert"><b>All 8 scenes will be replaced, also the ones you made.</b> You cannot undo this.</p>
-    <button id="firstYes" class="main wide">Yes, replace all 8</button><button id="firstNo" class="text wide">Cancel</button></div>
+  <details><summary data-t="first">First scenes</summary><div>
+   <p data-t="firstP">Brings back the 8 scenes of a new owl. Wi-Fi and other settings stay.</p>
+   <button id="firstBtn" class="wide" data-t="firstB">Bring back the 8 first scenes</button>
+   <div id="firstAsk" hidden><p role="alert" data-t="firstQ"><b>All 8 scenes will be replaced, also the ones you made.</b> You cannot undo this.</p>
+    <button id="firstYes" class="main wide" data-t="firstY">Yes, replace all 8</button><button id="firstNo" class="text wide" data-t="cancel">Cancel</button></div>
   </div></details>
-  <details><summary>Power limit</summary><div>
-   <p>Only for weak USB adapters. If the owl flickers or restarts, choose a lower limit.</p>
-   <p>Now: <span id="ma">0</span> mA.</p>
-   <div class="field"><label for="limit">Limit</label><select id="limit"><option value="500">500 mA</option><option value="1000">1000 mA</option><option value="1500">1500 mA</option><option value="2000">2000 mA</option><option value="0">No limit</option></select></div>
+  <details><summary data-t="power">Power limit</summary><div>
+   <p data-t="powP">Only for weak USB adapters. If the owl flickers or restarts, choose a lower limit.</p>
+   <p data-t="powN">Now: <span id="ma">0</span> mA.</p>
+   <div class="field"><label for="limit" data-t="limit">Limit</label><select id="limit"><option value="500">500 mA</option><option value="1000">1000 mA</option><option value="1500">1500 mA</option><option value="2000">2000 mA</option><option value="0">No limit</option></select></div>
   </div></details>
-  <details><summary>Check the LEDs</summary><div>
-   <p>Lights one pair at a time in white. Pair 1 should raise the wing, pair 7 should lay it flat, on the same side as in the preview. If not, use the switches below.</p>
-   <div class="row"><button id="tPrev" aria-label="Previous pair">Back</button><span id="tNow">Off</span><button id="tNext" aria-label="Next pair">Next</button></div>
-   <button id="tStop" class="wide" style="margin-top:8px" hidden>Stop the check</button>
-   <div class="row" style="margin-top:8px"><span id="swL">Swap left and right</span><button class="switch" role="switch" id="swapLR" aria-labelledby="swL"></button></div>
-   <div class="row"><span id="suL">Swap up and down</span><button class="switch" role="switch" id="swapUD" aria-labelledby="suL"></button></div>
+  <details><summary data-t="test">Check the LEDs</summary><div>
+   <p data-t="testP">Lights one pair at a time in white. Pair 1 should raise the wing, pair 7 should lay it flat, on the same side as in the preview. If not, use the switches below.</p>
+   <div class="row"><button id="tPrev" data-a="prevP" data-t="back" aria-label="Previous pair">Back</button><span id="tNow" data-t="tOff">Off</span><button id="tNext" data-a="nextP" aria-label="Next pair" data-t="next">Next</button></div>
+   <button id="tStop" class="wide" style="margin-top:8px" hidden data-t="stop">Stop the check</button>
+   <div class="row" style="margin-top:8px"><span id="swL" data-t="swLR">Swap left and right</span><button class="switch" role="switch" id="swapLR" aria-labelledby="swL"></button></div>
+   <div class="row"><span id="suL" data-t="swUD">Swap up and down</span><button class="switch" role="switch" id="swapUD" aria-labelledby="suL"></button></div>
   </div></details>
  </main>
 </div>
 
-<div id="keep" hidden><span>Look changed</span><button class="main" id="keepBtn">Save as scene</button></div>
+<div id="keep" hidden><span data-t="keep">Look changed</span><button class="main" id="keepBtn" data-t="keepB">Save as scene</button></div>
 <div class="sheet" id="saveSheet" role="dialog" aria-modal="true" aria-labelledby="saveT" hidden><div>
- <h1 id="saveT">Save this look</h1>
- <div class="field"><label for="name">Name</label><input type="text" id="name" maxlength="16" autocomplete="off"></div>
- <div class="field"><label for="slot">In place of</label><select id="slot" aria-describedby="slotNote"></select></div>
+ <h1 id="saveT" data-t="saveT">Save this look</h1>
+ <div class="field"><label for="name" data-t="nameL">Name</label><input type="text" id="name" maxlength="16" autocomplete="off"></div>
+ <div class="field"><label for="slot" data-t="slotL">In place of</label><select id="slot" aria-describedby="slotNote"></select></div>
  <p id="slotNote" role="status"></p>
- <button class="main wide" id="save">Save scene</button>
- <button class="text wide" id="saveNo">Cancel</button>
+ <button class="main wide" id="save" data-t="saveB">Save scene</button>
+ <button class="text wide" id="saveNo" data-t="cancel">Cancel</button>
 </div></div>
-<div class="sheet" id="wifiSheet" role="dialog" aria-modal="true" aria-label="Connect to Wi-Fi" hidden><div>
+<div class="sheet" id="wifiSheet" role="dialog" aria-modal="true" data-a="wifiT" aria-label="Connect to Wi-Fi" hidden><div>
  <canvas class="mini" id="mini" width="663" height="300" aria-hidden="true"></canvas>
  <div id="step"></div>
+ <p class="auto" hidden></p>
 </div></div>
 <div id="msg" role="status" hidden></div>
-<nav><div role="tablist"><button role="tab" data-tab="perform">Scenes</button><button role="tab" data-tab="design">Colors</button><button role="tab" data-tab="setup">Settings</button></div></nav>
+<nav><div role="tablist"><button role="tab" data-tab="perform" data-t="scenes">Scenes</button><button role="tab" data-tab="design" data-t="colors">Colors</button><button role="tab" data-tab="setup" data-t="setup">Settings</button></div></nav>
 
 <script>
 "use strict";
 var $=function(i){return document.getElementById(i)},all=function(q){return Array.prototype.slice.call(document.querySelectorAll(q))};
-var FX=["Steady","Rainbow","Flying","Glide","Breathe","Embers","Twinkle","Aurora"];
-var st=null,wing=[[],[]],eye=[],sel={s:"b",p:-1},tab="perform",test=-1,hold=0,touched=false;
+// ---- languages ----
+// English is the page itself: data-t="key" is a text, data-a="key" a hidden label. Texts that only the script shows stand in EN, {1} is filled in.
+// A new language: add it to WORDS with all keys, nothing else. auto = the note for a language that no person has checked, [English] in it is a button.
+// A typed scene name stays as it is. The first names n0 to n7 are translated only on the screen, the owl always gets the English ones.
+var EN={name:"English",html:"en",
+ on:"Connected",off:"No connection. Check the Wi-Fi.",noAns:"No answer from the lamp. Try again.",litOn:"Lights are on",litOff:"Lights are off",
+ badP:"The Wi-Fi did not take this password. Check it and try again.",badN:"The owl could not reach {1}. Move it closer to the router, or pick another network.",typeN:"Type the name of your Wi-Fi",pw8:"A Wi-Fi password has at least 8 characters",short:"The password needs at least 8 characters",
+ e1:"Name: 1 to 31 plain characters",e2:"Password: 8 to 63 plain characters",e3:"Name: 1 to 32 characters",e4:"name is too long",e5:"no scene",e6:"unknown action",e7:"colors: need 96 hex digits",e8:"colors: not hex",
+ cnH:"Connect the owl to your home Wi-Fi",cnP:"You do this once. After that the owl opens like any web page.",look:"Looking for networks...",useOwn:"Use the owl's own Wi-Fi",other:"Other network",none:"None found. Type the name",ghz:"Home not in the list? The owl only sees 2.4 GHz Wi-Fi.",signal:"signal {1} of 3",
+ pwH:"Password for {1}",yourW:"Your Wi-Fi",pwL:"Wi-Fi password",see:"Show the password",conn:"Connect",
+ joinH:"Connecting to {1}",joinP:"Watch the owl. <b>Two slow wing beats</b> mean it is connected. <b>Red eyes</b> mean it did not work.",joinL:"Your phone may lose the owl's Wi-Fi now. That is normal.",lostP:"Wing beats seen? Go back to your home Wi-Fi and open",
+ okH:"The owl is on {1}",ok1:"Put your phone back on <b>{1}</b>",ok2:"Open this address in the browser",okIp:"If it does not open, try {1}.",okBtn:"Open the owl",
+ netHome:"The owl is on <b>{1}</b>. Any phone on this Wi-Fi can open it at<span class=\"addr\">{2}.local</span>If a phone does not find that name, use {3}.",netOwn:"The owl uses its own Wi-Fi, so your phone has to leave the home Wi-Fi every time.",netChg:"Change Wi-Fi",netCon:"Connect to the home Wi-Fi",
+ shHome:"On the same Wi-Fi, point the phone camera at this code. The page opens.",shOwn:"Point the phone camera at this code to join the owl's Wi-Fi. The page should open by itself.",qrHide:"Hide the code",wSaved:"Saved. The owl restarts and comes back in a moment.",wJoin:"Saved. Now join {1} with the new password.",
+ addI:"<li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li>",addA:"<li>Tap the <b>three dots</b> in Chrome</li><li>Tap <b>Add to Home screen</b></li>",addB:"<li>iPhone: <b>Share</b>, then <b>Add to Home Screen</b></li><li>Android: <b>three dots</b>, then <b>Add to Home screen</b></li>",
+ fx0:"Steady",fx1:"Rainbow",fx2:"Flying",fx3:"Glide",fx4:"Breathe",fx5:"Embers",fx6:"Twinkle",fx7:"Aurora",
+ n0:"Night owl",n1:"Flight",n2:"Glide",n3:"Snow owl",n4:"Embers",n5:"Aurora",n6:"Rainbow",n7:"Forest",
+ c0:"Red",c1:"Orange",c2:"Amber",c3:"Warm white",c4:"Green",c5:"Mint",c6:"Ice blue",c7:"Blue",c8:"Violet",c9:"Pink",c10:"White",c11:"Dark",
+ all:"All",both:"Both",eyeL:"Left",eyeR:"Right",lAll:"All lights",lN:"Light {1}",lUp:"Light {1}, wing raised",lFlat:"Light {1}, wing flat",hexBad:"Use six digits, like #FFB52E",
+ repl:"{1} will be replaced.",latin:"Give the scene a name in Latin letters",saved:"Saved as {1}",firstOk:"The 8 first scenes are back",tL:"Left wing, pair {1}",tR:"Right wing, pair {1}",sec:"{1} s",ma:"{1} mA",noLim:"No limit"/*MIC*/,fx8:"Beat",fx9:"Level",mBtn:"The BOOT button behind the back panel:"/*END*/};
+var WORDS={
+ru:{name:"Русский",html:"ru",
+ on:"Подключено",off:"Нет связи. Проверьте Wi-Fi.",noAns:"Филин не отвечает. Попробуйте ещё раз.",litOn:"Свет включён",litOff:"Свет выключен",
+ badP:"Сеть Wi-Fi не приняла этот пароль. Проверьте его и попробуйте ещё раз.",badN:"Филин не смог подключиться к {1}. Поднесите его ближе к роутеру или выберите другую сеть.",typeN:"Введите имя вашей сети Wi-Fi",pw8:"В пароле Wi-Fi не меньше 8 символов",short:"В пароле должно быть не меньше 8 символов",
+ e1:"Имя сети: от 1 до 31 символа, латинские буквы и цифры",e2:"Пароль: от 8 до 63 символов, латинские буквы и цифры",e3:"Имя сети: от 1 до 32 символов",e4:"Слишком длинное название",e5:"Нет такой сцены",e6:"Неизвестное действие",e7:"Цвета: нужно 96 шестнадцатеричных цифр",e8:"Цвета: неверный код",
+ cnH:"Подключите филина к домашнему Wi-Fi",cnP:"Это нужно сделать один раз. Потом филин открывается как обычная страница.",look:"Ищу сети...",useOwn:"Использовать Wi-Fi филина",other:"Другая сеть",none:"Ничего не найдено. Ввести имя",ghz:"Вашей сети нет в списке? Филин видит только Wi-Fi на 2,4 ГГц.",signal:"сигнал {1} из 3",
+ pwH:"Пароль для {1}",yourW:"Ваш Wi-Fi",pwL:"Пароль Wi-Fi",see:"Показать пароль",conn:"Подключить",
+ joinH:"Подключение к {1}",joinP:"Смотрите на филина. <b>Два медленных взмаха крыльев</b>: он подключился. <b>Красные глаза</b>: не получилось.",joinL:"Телефон может сейчас отключиться от Wi-Fi филина. Так и должно быть.",lostP:"Видели взмахи крыльев? Вернитесь в домашний Wi-Fi и откройте",
+ okH:"Филин в сети {1}",ok1:"Верните телефон в сеть <b>{1}</b>",ok2:"Откройте этот адрес в браузере",okIp:"Если не открывается, попробуйте {1}.",okBtn:"Открыть страницу филина",
+ netHome:"Филин в сети <b>{1}</b>. Любой телефон в этой сети Wi-Fi может открыть его по адресу<span class=\"addr\">{2}.local</span>Если телефон не находит это имя, откройте {3}.",netOwn:"Филин работает через собственный Wi-Fi, поэтому телефону каждый раз приходится выходить из домашней сети.",netChg:"Сменить Wi-Fi",netCon:"Подключить к домашнему Wi-Fi",
+ shHome:"В той же сети Wi-Fi отсканируйте этот QR-код камерой телефона. Страница откроется.",shOwn:"Отсканируйте этот QR-код камерой телефона, чтобы войти в Wi-Fi филина. Страница должна открыться сама.",qrHide:"Скрыть QR-код",wSaved:"Сохранено. Филин перезапустится и скоро снова будет на связи.",wJoin:"Сохранено. Теперь подключитесь к {1} с новым паролем.",
+ addI:"<li>Нажмите <b>«Поделиться»</b> в Safari</li><li>Выберите <b>«На экран „Домой“»</b></li>",addA:"<li>Нажмите <b>три точки</b> в Chrome</li><li>Выберите <b>«Добавить на главный экран»</b></li>",addB:"<li>iPhone: <b>«Поделиться»</b>, затем <b>«На экран „Домой“»</b></li><li>Android: <b>три точки</b>, затем <b>«Добавить на главный экран»</b></li>",
+ fx0:"Ровно",fx1:"Радуга",fx2:"Полёт",fx3:"Парение",fx4:"Дыхание",fx5:"Угли",fx6:"Искры",fx7:"Сияние",
+ n0:"Ночной филин",n1:"Полёт",n2:"Парение",n3:"Белая сова",n4:"Угли",n5:"Сияние",n6:"Радуга",n7:"Лес",
+ c0:"Красный",c1:"Оранжевый",c2:"Янтарный",c3:"Тёплый белый",c4:"Зелёный",c5:"Мятный",c6:"Ледяной голубой",c7:"Синий",c8:"Фиолетовый",c9:"Розовый",c10:"Белый",c11:"Без света",
+ all:"Все",both:"Оба",eyeL:"Левый",eyeR:"Правый",lAll:"Все огни",lN:"Огонь {1}",lUp:"Огонь {1}, крыло поднято",lFlat:"Огонь {1}, крыло расправлено ровно",hexBad:"Нужно шесть знаков, например #FFB52E",
+ repl:"Сцена «{1}» будет заменена.",latin:"Назовите сцену латинскими буквами",saved:"Сохранено: {1}",firstOk:"8 начальных сцен снова на месте",tL:"Левое крыло, пара {1}",tR:"Правое крыло, пара {1}",sec:"{1} с",ma:"{1} мА",noLim:"Без предела",
+ wait:"Подключение",prev:"Предпросмотр: филин и его свет на стене. Нажмите на свет или на глаз, чтобы выбрать цвет.",light0:"Свет",
+ master:"Яркость",addH:"Филин всегда под рукой",addP:"Добавьте его на главный экран. Магазин приложений не нужен.",addOk:"Понятно",
+ scenes:"Сцены",moves:"Действия",flap:"Взмахнуть",blink:"Моргнуть",wink:"Подмигнуть",startle:"Вздрогнуть",showL:"Менять сцены автоматически",every:"Каждые",
+ color:"Цвет",colors:"Цвета",wings:"Крылья",left:"Левое",right:"Правое",eyes:"Глаза",rainN:"«Радуга» сама выбирает цвета крыльев. Чтобы вернуть свои, выберите другое движение.",hue:"Оттенок",white:"Белый",light:"Яркость цвета",
+ move:"Движение",speed:"Скорость",depth:"Контраст",single:"Цвет отдельных огней",singleP:"В каждом крыле 7 огней. 1 поднимает крыло, 7 расправляет его ровно. Выберите один, затем его цвет выше.",hexL:"Код цвета",
+ bal:"Баланс и моргание",wingL:"Левое крыло",wingR:"Правое крыло",blinkL:"Моргать автоматически",about:"Примерно каждые",
+ share:"Открыть на другом телефоне",qrShow:"Показать QR-код",addBtn:"Добавить филина на главный экран",lang:"Язык",more:"Ещё",
+ noPh:"Без телефона",noPh1:"Включите питание, затем в течение 3 секунд выключите и включите снова: следующая сцена. Каждый быстрый повтор листает дальше.",noPh2:"Только если у вашего филина есть дополнительная кнопка на пине 3. Кнопка BOOT за задней панелью делает то же самое.",
+ b1:"Кнопка, 1 нажатие",b1t:"Следующая сцена",b2:"2 нажатия",b2t:"Взмах крыльев",b3:"3 нажатия",b3t:"Включить или выключить свет",bH:"Удерживать",bHt:"Ярче или темнее",b8:"8 нажатий",b8t:"Сбросить все настройки Wi-Fi",
+ own:"Собственный Wi-Fi филина",own1:"Нужен для первого запуска и когда домашней сети нет.",own2:"Если изменить имя или пароль, QR-код на спине филина перестанет работать. 8 нажатий на кнопку BOOT на плате, за задней панелью, вернут старые.",ownPw:"<b>Пароль всё ещё начальный.</b> Кто его угадает, сможет управлять филином.",ssid:"Имя сети",newPw:"Новый пароль, не меньше 8 символов",wSave:"Сохранить и перезапустить",
+ first:"Начальные сцены",firstP:"Возвращает 8 сцен нового филина. Wi-Fi и другие настройки сохранятся.",firstB:"Вернуть 8 начальных сцен",firstQ:"<b>Все 8 сцен будут заменены, и ваши тоже.</b> Отменить это нельзя.",firstY:"Да, заменить все 8",cancel:"Отмена",
+ power:"Предел мощности",powP:"Только для слабых блоков питания USB. Если филин мигает или перезапускается, выберите предел пониже.",powN:"Сейчас: <span id=\"ma\">0</span> мА.",limit:"Предел",
+ test:"Проверка светодиодов",testP:"Включает по одной паре белым светом. Пара 1 должна поднять крыло, пара 7 расправить его ровно, на той же стороне, что и в предпросмотре. Если нет, используйте переключатели ниже.",prevP:"Предыдущая пара",back:"Назад",tOff:"Выключено",nextP:"Следующая пара",next:"Дальше",stop:"Остановить проверку",swLR:"Поменять местами лево и право",swUD:"Поменять местами верх и низ",
+ keep:"Вид изменён",keepB:"Сохранить сцену",saveT:"Сохраните этот вид",nameL:"Название",slotL:"Вместо сцены",saveB:"Сохранить",wifiT:"Подключение к Wi-Fi",setup:"Настройки",qrA:"QR-код"/*MIC*/,
+ fx8:"Ритм",fx9:"Уровень",mOn:"Микрофон вкл.",mic:"Микрофон",mSw:"Использовать микрофон",mP1:"Нужен только для движений «Ритм» и «Уровень». Он слушает, только пока включено одно из них, и тогда вверху виден красный знак.",mP2:"Филин превращает звук в громкость и ритм и сразу его забывает. Ничего не записывается, не сохраняется и не отправляется.",mAsk:"«Ритм» и «Уровень» следуют за музыкой. Для этого филину нужен микрофон, а он выключен.",mYes:"Включить микрофон",mPrev:"Предпросмотр показывает пример ритма. Комнату он не слышит.",mBtn:"Кнопка BOOT за задней панелью:"/*END*/},
+zh:{name:"中文",html:"zh-Hans",auto:"本页为自动翻译，未经人工校对。如果内容有误或看不懂，请切换到 [English]。",
+ on:"已连接",off:"没有连接，请检查 Wi-Fi。",noAns:"猫头鹰没有回应，请再试一次。",litOn:"灯已打开",litOff:"灯已关闭",
+ badP:"Wi-Fi 没有接受这个密码。请检查后再试一次。",badN:"猫头鹰连不上 {1}。请把它放得离路由器近一些，或选择其他网络。",typeN:"请输入 Wi-Fi 的名称",pw8:"Wi-Fi 密码至少有 8 个字符",short:"密码至少需要 8 个字符",
+ e1:"名称：1 到 31 个英文字母、数字或符号",e2:"密码：8 到 63 个英文字母、数字或符号",e3:"名称：1 到 32 个字符",e4:"名称太长",e5:"没有这个场景",e6:"未知操作",e7:"颜色：需要 96 位十六进制数字",e8:"颜色：代码不正确",
+ cnH:"把猫头鹰连接到家里的 Wi-Fi",cnP:"只需要做一次。以后打开猫头鹰就像打开普通网页一样。",look:"正在查找网络……",useOwn:"使用猫头鹰自己的 Wi-Fi",other:"其他网络",none:"没有找到，手动输入名称",ghz:"列表里没有你家的网络？猫头鹰只能看到 2.4 GHz 的 Wi-Fi。",signal:"信号强度 {1}，最高 3",
+ pwH:"{1} 的密码",yourW:"你的 Wi-Fi",pwL:"Wi-Fi 密码",see:"显示密码",conn:"连接",
+ joinH:"正在连接 {1}",joinP:"请看猫头鹰。<b>翅膀慢慢扇动两次</b>表示连接成功。<b>眼睛变红</b>表示没有成功。",joinL:"手机现在可能会断开猫头鹰的 Wi-Fi，这是正常的。",lostP:"看到翅膀扇动了吗？请回到家里的 Wi-Fi，然后打开",
+ okH:"猫头鹰已连接到 {1}",ok1:"让手机重新连上 <b>{1}</b>",ok2:"在浏览器中打开这个地址",okIp:"如果打不开，请试试 {1}。",okBtn:"打开猫头鹰的页面",
+ netHome:"猫头鹰已连接到 <b>{1}</b>。连着这个 Wi-Fi 的手机都可以打开<span class=\"addr\">{2}.local</span>如果手机找不到这个名字，请用 {3}。",netOwn:"猫头鹰正在使用它自己的 Wi-Fi，所以手机每次都要先断开家里的 Wi-Fi。",netChg:"更换 Wi-Fi",netCon:"连接家里的 Wi-Fi",
+ shHome:"连上同一个 Wi-Fi，用手机相机扫这个二维码，页面就会打开。",shOwn:"用手机相机扫这个二维码，加入猫头鹰的 Wi-Fi。页面会自动打开。",qrHide:"隐藏二维码",wSaved:"已保存。猫头鹰会重启，稍后恢复连接。",wJoin:"已保存。现在请用新密码连接 {1}。",
+ addI:"<li>在 Safari 中点<b>共享</b></li><li>点<b>添加到主屏幕</b></li>",addA:"<li>在 Chrome 中点<b>三个点</b></li><li>点<b>添加到主屏幕</b></li>",addB:"<li>iPhone：<b>共享</b>，然后<b>添加到主屏幕</b></li><li>Android：<b>三个点</b>，然后<b>添加到主屏幕</b></li>",
+ fx0:"常亮",fx1:"彩虹",fx2:"飞行",fx3:"滑翔",fx4:"呼吸",fx5:"余烬",fx6:"闪烁",fx7:"极光",
+ n0:"夜晚的猫头鹰",n1:"飞行",n2:"滑翔",n3:"雪鸮",n4:"余烬",n5:"极光",n6:"彩虹",n7:"森林",
+ c0:"红色",c1:"橙色",c2:"琥珀色",c3:"暖白色",c4:"绿色",c5:"薄荷绿",c6:"冰蓝色",c7:"蓝色",c8:"紫色",c9:"粉色",c10:"白色",c11:"不亮",
+ all:"全部",both:"两只",eyeL:"左眼",eyeR:"右眼",lAll:"全部灯",lN:"灯 {1}",lUp:"灯 {1}，翅膀抬起",lFlat:"灯 {1}，翅膀放平",hexBad:"请输入六位代码，例如 #FFB52E",
+ repl:"“{1}”将被替换。",latin:"请用英文字母给场景取名",saved:"已保存为“{1}”",firstOk:"8 个初始场景已恢复",tL:"左翅膀，第 {1} 对",tR:"右翅膀，第 {1} 对",sec:"{1} 秒",ma:"{1} mA",noLim:"不限制",
+ wait:"正在连接",prev:"预览：猫头鹰和它照在墙上的光。点光或眼睛可以选择颜色。",light0:"灯",
+ master:"亮度",addH:"一点就能打开猫头鹰",addP:"把它放到主屏幕，不需要应用商店。",addOk:"知道了",
+ scenes:"场景",moves:"动作",flap:"扇翅膀",blink:"眨眼",wink:"眨一只眼",startle:"受惊",showL:"自动切换场景",every:"间隔",
+ color:"颜色",colors:"颜色",wings:"翅膀",left:"左",right:"右",eyes:"眼睛",rainN:"“彩虹”会自己决定翅膀的颜色。想用自己的颜色，请选择其他效果。",hue:"色相",white:"白色",light:"颜色亮度",
+ move:"效果",speed:"速度",depth:"对比度",single:"单独设置每个灯的颜色",singleP:"每只翅膀有 7 个灯。1 让翅膀抬起，7 让翅膀放平。先选一个灯，再在上面选颜色。",hexL:"颜色代码",
+ bal:"平衡和眨眼",wingL:"左翅膀",wingR:"右翅膀",blinkL:"自动眨眼",about:"大约间隔",
+ share:"在另一部手机上打开",qrShow:"显示二维码",addBtn:"把猫头鹰放到主屏幕",lang:"语言",more:"更多",
+ noPh:"不用手机",noPh1:"接通电源，然后在 3 秒内断开再接通：切换到下一个场景。快速重复可以继续往后切换。",noPh2:"仅当你的猫头鹰在引脚 3 上装了额外的按钮时才有。背板后面的 BOOT 按钮功能相同。",
+ b1:"按钮，按 1 次",b1t:"下一个场景",b2:"按 2 次",b2t:"扇翅膀",b3:"按 3 次",b3t:"开灯或关灯",bH:"按住",bHt:"变亮或变暗",b8:"按 8 次",b8t:"重置所有 Wi-Fi 设置",
+ own:"猫头鹰自己的 Wi-Fi",own1:"用于第一次启动，以及家里的 Wi-Fi 不可用的时候。",own2:"如果更改名称或密码，猫头鹰背面的二维码就不能用了。在背板后面的电路板上按 BOOT 按钮 8 次，可以恢复原来的名称和密码。",ownPw:"<b>现在用的还是初始密码。</b>猜到密码的人都能控制这盏灯。",ssid:"名称",newPw:"新密码，至少 8 个字符",wSave:"保存并重启",
+ first:"初始场景",firstP:"恢复新猫头鹰的 8 个场景。Wi-Fi 和其他设置不变。",firstB:"恢复 8 个初始场景",firstQ:"<b>全部 8 个场景都会被替换，包括你自己做的。</b>这个操作无法撤销。",firstY:"是的，替换全部 8 个",cancel:"取消",
+ power:"功率上限",powP:"只用于功率较小的 USB 电源适配器。如果猫头鹰闪烁或重启，请选择更低的上限。",powN:"现在：<span id=\"ma\">0</span> mA。",limit:"上限",
+ test:"检查 LED",testP:"每次用白光点亮一对灯。第 1 对应该让翅膀抬起，第 7 对应该让翅膀放平，并且和预览在同一侧。如果不是，请使用下面的开关。",prevP:"上一对",back:"返回",tOff:"关闭",nextP:"下一对",next:"下一个",stop:"停止检查",swLR:"左右对调",swUD:"上下对调",
+ keep:"外观已更改",keepB:"保存为场景",saveT:"保存这个外观",nameL:"名称",slotL:"替换哪个场景",saveB:"保存场景",wifiT:"连接 Wi-Fi",setup:"设置",qrA:"二维码"/*MIC*/,
+ fx8:"节拍",fx9:"音量",mOn:"麦克风已打开",mic:"麦克风",mSw:"使用麦克风",mP1:"只用于“节拍”和“音量”这两种效果。只有正在显示其中一种时才会听，这时页面上方会出现红色标志。",mP2:"猫头鹰把声音变成音量和节拍，然后立刻丢弃。不录音，不保存，也不发送。",mAsk:"“节拍”和“音量”会跟随音乐，需要用到猫头鹰的麦克风，而麦克风现在是关闭的。",mYes:"打开麦克风",mPrev:"预览显示的是示例节拍，它听不到房间里的声音。",mBtn:"背板后面的 BOOT 按钮："/*END*/}};
+function kept(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function label(e){return e.lastElementChild&&e.lastElementChild.tagName==="OUTPUT"}   // a slider: only the text before its number
+all("[data-t]").forEach(function(e){EN[e.dataset.t]=label(e)?e.firstChild.data.trim():e.innerHTML});
+all("[data-a]").forEach(function(e){EN[e.dataset.a]=e.getAttribute("aria-label")});
+var lang=kept("lang")||(navigator.language||"en").slice(0,2).toLowerCase();if(!WORDS[lang])lang="en";
+function tr(k,a,b,c){var s=WORDS[lang]&&WORDS[lang][k]||EN[k];return s.replace(/\{(\d)\}/g,function(_,n){return [a,b,c][n-1]})}
+function told(m){for(var i=1;i<9;i++)if(EN["e"+i]===m)return tr("e"+i);return m}                    // an error the owl has sent
+function sceneName(s){for(var i=0;i<8;i++)if(EN["n"+i]===s)return tr("n"+i);return s}
+function speak(k,keep){
+ lang=k==="en"||WORDS[k]?k:"en";if(keep)kept("lang",lang);document.documentElement.lang=tr("html");$("lang").value=lang;
+ all("[data-t]").forEach(function(e){var s=tr(e.dataset.t);if(label(e))e.firstChild.data=s+" ";else e.innerHTML=s});
+ all("[data-a]").forEach(function(e){e.setAttribute("aria-label",tr(e.dataset.a))});
+ var w=lang!=="en"&&WORDS[lang].auto;all(".auto").forEach(function(e){e.hidden=!w;e.innerHTML="";if(!w)return;
+  var b=document.createElement("button");b.type="button";b.lang="en";b.textContent="English";b.onclick=function(){speak("en",true)};e.append(w.split("[English]")[0],b,w.split("[English]")[1])});
+ relabel()}
+["en"].concat(Object.keys(WORDS)).forEach(function(k){var o=new Option((WORDS[k]||EN).name,k);o.lang=(WORDS[k]||EN).html;$("lang").add(o)});
+$("lang").onchange=function(){speak(this.value,true)};
+
+var FXN=8/*MIC*/+2/*END*/,st=null,wing=[[],[]],eye=[],sel={s:"b",p:-1},tab="perform",test=-1,hold=0,touched=false;
 
 // ---- effects: same math as effects.h ----
 var PI=Math.PI;
@@ -240,6 +351,12 @@ function flapPos(x){return x<.4?3-3*Math.cos(2*PI*x/.8):3+3*Math.cos(2*PI*(x-.4)
 function glidePos(t){var u=t%8000,q=2.5+2.4*(noise(t,2600,5)-.5);if(u<1900)q+=3.2*Math.sin(2*PI*u/950);return Math.max(0,Math.min(6,q))}
 function lvl(p){return p*p/1e4}
 function masterLvl(p){return .02+.98*lvl(p)}
+/*MIC*/
+var music={on:0,beat:0,level:0,hit:false};
+function clamp01(x){return Math.max(0,Math.min(1,x))}
+function beatStep(m,beat,ms){if(beat)m.hit=true;if(m.hit){m.beat+=ms/90;if(m.beat>=1){m.beat=1;m.hit=false}}else m.beat=clamp01(m.beat-ms/380)}
+function musicLight(fx,p,m){return 1+(spot(p,fx===8?6*smooth(m.beat):6*(1-m.level))-1)*m.on}
+/*END*/
 function fxPixel(k,c,w,p,t){
  var lv=1,d=k.depth/100,seed=w*7+p+1,s;
  switch(k.fx){
@@ -250,6 +367,7 @@ function fxPixel(k,c,w,p,t){
  case 5:lv=.25+.75*noise(t,170,seed)*(.6+.4*noise(t,900,seed+50));lv=1-d*(1-lv);return [c[0]*lv,c[1]*lv*lv,c[2]*lv*lv];
  case 6:var tt=t+seed*397;s=hash(Math.floor(tt/900),seed)<.4?Math.sin(PI*cyc(tt,900)):0;return mix(scaled(c,1-.85*d),[255,255,255],s*s*.8);
  case 7:c=hueShift(c,(noise(t+p*500,1900,11+w)-.5)*.3);lv=.15+.85*noise(t+p*350,1300,23+w);break;
+ /*MIC*/case 8:case 9:lv=musicLight(k.fx,p,music);break;/*END*/
  default:return c}
  return scaled(c,1-d*(1-lv))}
 function lid(a){return a<120?1-smooth(a/120):a<170?0:a<300?smooth((a-170)/130):1}
@@ -283,12 +401,18 @@ cv.onclick=function(ev){if(!st||!ready)return;var b=cv.getBoundingClientRect(),k
  var w=x<331.5?0:1,best=0,bp=-1,mx=Math.floor((w?663-x:x)/3),my=Math.floor(y/3);
  for(var p=0;p<7;p++){var sum=0;for(var i=0;i<cell[p].length;i++){var q=cell[p][i],X=q%MW,Y=(q-X)/MW;if(Math.abs(X-mx)<=2&&Math.abs(Y-my)<=2)sum+=amt[p][i]}if(sum>best){best=sum;bp=p}}
  if(bp>=0){go("design");pick(String(w),bp)}};
+/*MIC*/
+// the preview cannot hear: a sample, 100 beats a minute
+var beatT=0;
+function sample(dt){beatT+=dt;var hit=beatT>=600;if(hit)beatT-=600;beatStep(music,hit,dt);music.level=.2+.7*Math.exp(-beatT/260);music.on=clamp01(music.on+(st.mic?dt/500:-dt/4000))}
+/*END*/
 var T=0,last=0,blinkAt=[-1e9,-1e9],flapAt=-1e9,flapMix=0,shockAt=-1e9,showAt=-1e9,nextB=0;
 function draw(now){
  requestAnimationFrame(draw);
  if(!st||!ready||now-last<30)return;var dt=Math.min(100,now-last);last=now;
  T+=dt*.25*Math.pow(16,st.speed/100);
- flapMix=Math.max(0,Math.min(1,flapMix+(now-flapAt<1800?dt:-dt)/150));
+/*MIC*/ sample(dt);
+/*END*/ flapMix=Math.max(0,Math.min(1,flapMix+(now-flapAt<1800?dt:-dt)/150));
  if(st.blink&&now>nextB){if(nextB)blinkAt=[now,now];nextB=now+st.blinkSec*(600+Math.random()*900)}
  var M=masterLvl(st.master),ft=(now-flapAt)/650,sx=(now-shockAt)/900,sh=sx<1?1-smooth(sx):0,t=Math.floor(T),L=[],E=[],only=now-showAt<900&&tab==="design"?targets():null;
  for(var w=0;w<2;w++)for(var p=0;p<7;p++){
@@ -308,7 +432,7 @@ function draw(now){
 // ---- a small picture of each scene ----
 var pics=[],picKey=[];
 function thumb(i,s){var k=s.fx+s.c+ready;if(!ready||picKey[i]===k)return;picKey[i]=k;
- var c=s.c.match(/.{6}/g).map(rgb),L=[],at=s.fx===2?1.2:s.fx===3?3:-1;
+ var c=s.c.match(/.{6}/g).map(rgb),L=[],at=s.fx===2?1.2:s.fx===3?3:-1;/*MIC*/if(s.fx>7)at=s.fx===8?1.6:2.4;/*END*/
  for(var w=0;w<2;w++)for(var p=0;p<7;p++){var q=p<3?mix(c[0],c[1],p/3):mix(c[1],c[2],(p-3)/3);
   if(s.fx===1)q=hsv((6-p)/7,1,1);if(at>=0)q=scaled(q,spot(p,at)*2);else q=scaled(q,.8);
   if(s.fx===6)q=hash(p,w+9)<.35?mix(q,[255,255,255],.7):scaled(q,.6);if(s.fx===5)q=scaled(q,.35+.65*hash(p,w+3));if(s.fx===7)q=hueShift(q,(hash(p,w+4)-.5)*.3);L.push(q)}
@@ -319,18 +443,18 @@ function glow(){var c=st.on?(st.fx===1?[255,181,46]:mix(wing[0][1],wing[0][5],.5
  document.documentElement.style.setProperty("--glow","rgb("+c.map(Math.round)+")")}
 
 // ---- talking to the owl ----
-var queue={},busy=false,misses=0;
+var queue={},busy=false,misses=0,linkIs="wait";
 function call(path,data){
  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},4000);
  var o={method:data?"POST":"GET",cache:"no-store"};if(ctl)o.signal=ctl.signal;
  if(data){o.body=Object.keys(data).map(function(k){return k+"="+encodeURIComponent(data[k])}).join("&");o.headers={"Content-Type":"application/x-www-form-urlencoded"}}
  return fetch(path,o).then(function(r){clearTimeout(tm);online(true);if(!r.ok)return r.text().then(function(m){var e=new Error(m);e.told=true;throw e});return r},function(e){clearTimeout(tm);online(false);throw e})}
-function online(ok){misses=ok?0:misses+1;$("link").textContent=ok?"Connected":misses>1?"No connection. Check the Wi-Fi.":$("link").textContent;$("link").className=!ok&&misses>1?"lost":""}
+function online(ok){misses=ok?0:misses+1;linkIs=ok?"on":misses>1?"off":linkIs;$("link").textContent=tr(linkIs);$("link").className=!ok&&misses>1?"lost":""}
 function pump(){if(busy||!Object.keys(queue).length)return;busy=true;var q=queue;queue={};
- call("/api/set",q).then(function(r){return r.json()}).then(function(j){if(!Object.keys(queue).length&&Date.now()>hold)take(j)}).catch(function(e){if(e.told)say(e.message);else{for(var k in q)if(!(k in queue))queue[k]=q[k]}}).then(function(){busy=false;setTimeout(pump,misses?1000:60)})}
+ call("/api/set",q).then(function(r){return r.json()}).then(function(j){if(!Object.keys(queue).length&&Date.now()>hold)take(j)}).catch(function(e){if(e.told)say(told(e.message));else{for(var k in q)if(!(k in queue))queue[k]=q[k]}}).then(function(){busy=false;setTimeout(pump,misses?1000:60)})}
 function set(k,v){hold=Date.now()+700;queue[k]=v;pump()}
 function post(path,d){return call(path,d).then(function(r){return r.json()}).then(take)}
-function oops(e){say(e.told?e.message:"No answer from the lamp. Try again.")}
+function oops(e){say(e.told?told(e.message):tr("noAns"))}
 function poll(){if(document.hidden||busy||Date.now()<hold)return;call("/api/state").then(function(r){return r.json()}).then(function(j){if(!busy&&Date.now()>hold)take(j)}).catch(function(){})}
 var msgT;function say(t){$("msg").textContent=t;$("msg").hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){$("msg").hidden=true},3500)}
 
@@ -343,20 +467,22 @@ function take(j){
  eye=[rgb(j.colors.substr(84,6)),rgb(j.colors.substr(90,6))];
  if(!old||old.rev!==j.rev)show();
  $("ma").textContent=j.ma}
-var UNIT={master:"%",speed:"",depth:"%",eb:"%",lb:"%",rb:"%",blinkSec:" s",showSec:" s"};
-function slide(id,v,txt){var e=$(id);if(document.activeElement!==e||Date.now()>hold)e.value=v;[e,e.previousElementSibling].forEach(function(x){x.style.setProperty("--v",100*(e.value-e.min)/(e.max-e.min)+"%")});e.parentNode.querySelector("output").textContent=txt===undefined?e.value+(UNIT[id]||""):txt}
+var UNIT={master:"%",speed:"",depth:"%",eb:"%",lb:"%",rb:"%",blinkSec:"sec",showSec:"sec"};
+function slide(id,v,txt){var e=$(id);if(document.activeElement!==e||Date.now()>hold)e.value=v;[e,e.previousElementSibling].forEach(function(x){x.style.setProperty("--v",100*(e.value-e.min)/(e.max-e.min)+"%")});e.parentNode.querySelector("output").textContent=txt===undefined?UNIT[id]==="sec"?tr("sec",e.value):e.value+(UNIT[id]||""):txt}
 function speedText(v){var r=.25*Math.pow(16,v/100);return (r<1?r.toFixed(2):r.toFixed(1))+"x"}
 function show(){
- glow();$("power").setAttribute("aria-pressed",!!st.on);$("power").setAttribute("aria-label",st.on?"Lights are on":"Lights are off");
+ glow();$("power").setAttribute("aria-pressed",!!st.on);$("power").setAttribute("aria-label",tr(st.on?"litOn":"litOff"));
  ["master","depth","eb","lb","rb","blinkSec","showSec"].forEach(function(k){slide(k,st[k])});slide("speed",st.speed,speedText(st.speed));
  $("blink").setAttribute("aria-checked",!!st.blink);$("show").setAttribute("aria-checked",!!st.show);
  $("showBox").hidden=!st.show;$("blinkBox").hidden=!st.blink;$("speedBox").hidden=!st.fx;$("depthBox").hidden=st.fx<2;$("rainbowNote").hidden=st.fx!==1;
- $("passNote").hidden=!st.defPass;$("swapLR").setAttribute("aria-checked",!!(st.layout&1));$("swapUD").setAttribute("aria-checked",!!(st.layout&2));$("limit").value=st.limit;if($("limit").selectedIndex<0){$("limit").add(new Option(st.limit+" mA",st.limit));$("limit").value=st.limit}
+ $("passNote").hidden=!st.defPass;$("swapLR").setAttribute("aria-checked",!!(st.layout&1));$("swapUD").setAttribute("aria-checked",!!(st.layout&2));$("limit").value=st.limit;if($("limit").selectedIndex<0){$("limit").add(new Option(tr("ma",st.limit),st.limit));$("limit").value=st.limit}
  all("#fx button").forEach(function(b,i){b.setAttribute("aria-pressed",i===st.fx)});
- st.scenes.forEach(function(s,i){var b=$("scenes").children[i];b.lastChild.textContent=s.name;thumb(i,s);b.setAttribute("aria-pressed",i===st.scene&&!touched);
-  var o=$("slot").options[i];if(o.textContent!==i+1+". "+s.name)o.textContent=i+1+". "+s.name});slotNote();
+ st.scenes.forEach(function(s,i){var b=$("scenes").children[i];b.lastChild.textContent=sceneName(s.name);thumb(i,s);b.setAttribute("aria-pressed",i===st.scene&&!touched);
+  var o=$("slot").options[i];var x=i+1+". "+sceneName(s.name);if(o.textContent!==x)o.textContent=x});slotNote();
  $("keep").hidden=!touched||tab!=="design";network();
- picked()}
+/*MIC*/ var has=st.mic!==undefined,mus=has&&st.fx>7;all("#fx button").forEach(function(b,i){if(i>7)b.hidden=!has});$("micBox").hidden=!has;$("ears").hidden=st.mic!==2;$("micSw").setAttribute("aria-checked",!!st.mic);
+ $("micAsk").hidden=!mus||!!st.mic;$("micPrev").hidden=!mus||!st.mic;if(st.fx>7)$("speedBox").hidden=true;$("btnNote").innerHTML=tr("mBtn");
+/*END*/ picked()}
 
 // ---- choosing and colouring ----
 function targets(){var o=[];if(sel.s==="e"){[0,1].forEach(function(e){if(sel.p<0||sel.p===e)o.push(["e",e])})}
@@ -364,9 +490,9 @@ function targets(){var o=[];if(sel.s==="e"){[0,1].forEach(function(e){if(sel.p<0
 function get(t){return t[0]==="e"?eye[t[1]]:wing[t[0]][t[1]]}
 function pick(s,p){if((s==="e")!==(sel.s==="e")&&p===undefined)p=-1;sel={s:s,p:p===undefined?sel.p:p};showAt=performance.now();picked()}
 function picked(){
- var ts=targets(),n=sel.s==="e"?["Both","Left","Right"]:["All","1","2","3","4","5","6","7"],box=$("pair");
+ var ts=targets(),n=sel.s==="e"?[tr("both"),tr("eyeL"),tr("eyeR")]:[tr("all"),"1","2","3","4","5","6","7"],box=$("pair");
  if(box.children.length!==n.length){box.innerHTML="";n.forEach(function(x,i){var b=document.createElement("button");b.textContent=x;b.onclick=function(){pick(sel.s,i-1)};box.appendChild(b)})}
- Array.prototype.forEach.call(box.children,function(b,i){b.setAttribute("aria-pressed",i-1===sel.p);if(sel.s!=="e")b.setAttribute("aria-label",i?"Light "+i+(i===1?", wing raised":i===7?", wing flat":""):"All lights")});
+ Array.prototype.forEach.call(box.children,function(b,i){b.setAttribute("aria-pressed",i-1===sel.p);if(sel.s!=="e")b.setAttribute("aria-label",i?tr(i===1?"lUp":i===7?"lFlat":"lN",i):tr("lAll"))});
  all("#side button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===sel.s)});
  if(eye.length&&!drag)knobs(get(ts[0]))}
 var drag=false,H=0;
@@ -381,34 +507,35 @@ function color(c){if(!st)return;edited();targets().forEach(function(t){if(t[0]==
  var c=hsv(H,s,v);color(c);$("hex").value="#"+hex(c);$("white").parentNode.querySelector("output").textContent=$("white").value+"%";$("light").parentNode.querySelector("output").textContent=$("light").value+"%";
  $("white").style.setProperty("--track","linear-gradient(90deg,#"+hex(hsv(H,1,1))+",#fff)");$("light").style.setProperty("--track","linear-gradient(90deg,#000,#"+hex(hsv(H,s,1))+")")};
  $(id).onchange=function(){drag=false}});
-$("hex").onchange=function(){var m=/^#?([0-9a-f]{6})$/i.exec(this.value.trim());if(!m)return say("Use six digits, like #FFB52E");color(rgb(m[1]));this.blur();knobs(rgb(m[1]))};
+$("hex").onchange=function(){var m=/^#?([0-9a-f]{6})$/i.exec(this.value.trim());if(!m)return say(tr("hexBad"));color(rgb(m[1]));this.blur();knobs(rgb(m[1]))};
 
-["#FF2A00:Red","#FF7000:Orange","#FFB400:Amber","#FFE678:Warm white","#64FF14:Green","#00FF8C:Mint","#00D2FF:Ice blue","#0050FF:Blue","#7828FF:Violet","#FF28C8:Pink","#FFFFFF:White","#000000:Dark"].forEach(function(x){
- var a=x.split(":"),b=document.createElement("button");b.style.background=a[0];b.setAttribute("aria-label",a[1]);b.title=a[1];b.onclick=function(){var c=rgb(a[0].slice(1));color(c);knobs(c)};$("sw").appendChild(b)});
-FX.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;b.onclick=function(){if(!st)return;st.fx=i;edited();show();set("fx",i)};$("fx").appendChild(b)});
+"FF2A00 FF7000 FFB400 FFE678 64FF14 00FF8C 00D2FF 0050FF 7828FF FF28C8 FFFFFF 000000".split(" ").forEach(function(x){var b=document.createElement("button");b.style.background="#"+x;b.onclick=function(){var c=rgb(x);color(c);knobs(c)};$("sw").appendChild(b)});   // names: c0 to c11
+for(var i=0;i<FXN;i++)(function(i){var b=document.createElement("button");b.onclick=function(){if(!st)return;st.fx=i;edited();show();set("fx",i)};$("fx").appendChild(b)})(i);
 for(var i=0;i<8;i++)(function(i){var b=document.createElement("button");b.className="scene";pics[i]=document.createElement("canvas");pics[i].width=332;pics[i].height=210;b.appendChild(pics[i]);b.appendChild(document.createElement("span"));b.onclick=function(){touched=false;post("/api/scene",{load:i}).then(function(){$("slot").value=i;$("name").value=st.scenes[i].name}).catch(oops)};$("scenes").appendChild(b);$("slot").add(new Option(i+1,i))})(i);
 Object.keys(UNIT).forEach(function(k){$(k).oninput=function(){if(!st)return;st[k]=+this.value;if(k!=="master"&&k!=="showSec")edited();slide(k,st[k],k==="speed"?speedText(st[k]):undefined);set(k,st[k])}});
 ["blink","show"].forEach(function(k){$(k).onclick=function(){if(!st)return;st[k]=st[k]?0:1;show();set(k,st[k])}});
 $("power").onclick=function(){if(!st)return;st.on=st.on?0:1;show();set("on",st.on)};
 $("swapLR").onclick=function(){if(st){st.layout^=1;show();set("layout",st.layout)}};$("swapUD").onclick=function(){if(st){st.layout^=2;show();set("layout",st.layout)}};
 $("limit").onchange=function(){set("limit",this.value)};
+/*MIC*/function mic(on){if(st)post("/api/set",{mic:on?1:0}).catch(oops)}
+$("micSw").onclick=function(){mic(!st.mic)};$("micYes").onclick=function(){mic(true)};/*END*/
 all("#side button").forEach(function(b){b.onclick=function(){pick(b.dataset.s)}});
 all("[data-do]").forEach(function(b){b.onclick=function(){var a=b.dataset.do,n=performance.now();if(a==="blink")blinkAt=[n,n];if(a==="wink")blinkAt[0]=n;if(a==="flap")flapAt=flapMix?n-(n-flapAt)%650:n;if(a==="startle")shockAt=n;post("/api/do",{a:a}).catch(oops)}});
-function slotNote(){$("slotNote").textContent=st.scenes[$("slot").value].name+" will be replaced."}
+function slotNote(){$("slotNote").textContent=tr("repl",sceneName(st.scenes[$("slot").value].name))}
 $("slot").onchange=slotNote;
 $("keepBtn").onclick=function(){$("slot").value=st.scene;slotNote();$("name").value=st.scenes[st.scene].name;$("saveSheet").hidden=false;$("name").focus()};
 $("saveNo").onclick=function(){$("saveSheet").hidden=true};
-$("save").onclick=function(){if(!st)return;var i=$("slot").value,n=$("name").value.replace(/[^\x20-\x7e]/g,"").trim();if(!n)return say("Give the scene a name in Latin letters");post("/api/scene",{save:i,name:n}).then(function(){touched=false;$("saveSheet").hidden=true;show();say("Saved as "+n)}).catch(oops)};
+$("save").onclick=function(){if(!st)return;var i=$("slot").value,n=$("name").value.replace(/[^\x20-\x7e]/g,"").trim();if(!n)return say(tr("latin"));post("/api/scene",{save:i,name:n}).then(function(){touched=false;$("saveSheet").hidden=true;show();say(tr("saved",sceneName(n)))}).catch(oops)};
 function askFirst(on){$("firstAsk").hidden=!on;$("firstBtn").hidden=on}
 $("firstBtn").onclick=function(){askFirst(true)};$("firstNo").onclick=function(){askFirst(false)};
-$("firstYes").onclick=function(){post("/api/scene",{first:1}).then(function(){touched=false;askFirst(false);show();say("The 8 first scenes are back")}).catch(oops)};
+$("firstYes").onclick=function(){post("/api/scene",{first:1}).then(function(){touched=false;askFirst(false);show();say(tr("firstOk"))}).catch(oops)};
 
 // ---- Wi-Fi and QR ----
 function wifi(){return call("/api/wifi").then(function(r){return r.json()})}
-$("wifiSave").onclick=function(){var n=$("ssid").value.trim(),p=$("pass").value;if(p.length<8)return say("The password needs at least 8 characters");
- call("/api/wifi",{ssid:n,pass:p}).then(function(){$("pass").value="";say(st&&st.home?"Saved. The owl restarts and comes back in a moment.":"Saved. Now join "+n+" with the new password.")}).catch(oops)};
-$("qrBtn").onclick=function(){var b=this,box=$("qr"),put=function(t){drawQr(box.firstElementChild,qr(t));box.hidden=false;b.textContent="Hide the code"};
- if(!box.hidden){box.hidden=true;b.textContent="Show the code";return}
+$("wifiSave").onclick=function(){var n=$("ssid").value.trim(),p=$("pass").value;if(p.length<8)return say(tr("short"));
+ call("/api/wifi",{ssid:n,pass:p}).then(function(){$("pass").value="";say(st&&st.home?tr("wSaved"):tr("wJoin",n))}).catch(oops)};
+$("qrBtn").onclick=function(){var b=this,box=$("qr"),put=function(t){drawQr(box.firstElementChild,qr(t));box.hidden=false;b.textContent=tr("qrHide")};
+ if(!box.hidden){box.hidden=true;b.textContent=tr("qrShow");return}
  if(st.home)return put("http://"+st.host+".local/");
  wifi().then(function(w){var e=function(s){return s.replace(/([\\;,:"])/g,"\\$1")};put("WIFI:T:WPA;S:"+e(w.ssid)+";P:"+e(w.pass)+";;")}).catch(oops)};
 // QR code, byte mode, error level M, versions 1..10
@@ -441,60 +568,77 @@ function qr(text){
 function drawQr(cv,m){var N=m.length+8,z=8;cv.width=cv.height=N*z;var c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,N*z,N*z);c.fillStyle="#000";m.forEach(function(r,y){r.forEach(function(b,x){if(b)c.fillRect((x+4)*z,(y+4)*z,z,z)})})}
 
 // ---- LED check ----
-function runTest(i){test=i;$("tNow").textContent=i<0?"Off":(i<7?"Left":"Right")+" wing, pair "+(i%7+1);$("tStop").hidden=i<0;call("/api/test",i<0?{off:1}:{wing:Math.floor(i/7),pair:i%7}).catch(oops)}
+function testText(){$("tNow").textContent=test<0?tr("tOff"):tr(test<7?"tL":"tR",test%7+1)}
+function runTest(i){test=i;testText();$("tStop").hidden=i<0;call("/api/test",i<0?{off:1}:{wing:Math.floor(i/7),pair:i%7}).catch(oops)}
 $("tNext").onclick=function(){runTest((test+1)%14)};$("tPrev").onclick=function(){runTest(test<0?13:(test+13)%14)};$("tStop").onclick=function(){runTest(-1)};
 
 // ---- tabs ----
 function go(t){if(tab==="setup"&&t!=="setup"&&test>=0)runTest(-1);if(t!==tab){window.scrollTo(0,0);askFirst(false)}tab=t;
  ["perform","design","setup"].forEach(function(x){$("tab-"+x).hidden=x!==t});all("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t)});
- if(t==="setup"&&!$("ssid").value)wifi().then(function(w){if(!$("ssid").value)$("ssid").value=w.ssid}).catch(function(){});if(st)show()}
+ if(t==="setup"&&!$("ssid").value)wifi().then(function(w){if(!$("ssid").value)$("ssid").value=w.ssid}).catch(function(){});fit();if(st)show()}
 all("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
 // ---- home Wi-Fi: the owl joins it once, then http://filin.local always works ----
 function esc(s){var d=document.createElement("i");d.textContent=s;return d.innerHTML}
 var netSeen="";
 function network(){var k=st.home+"|"+st.homeSsid+"|"+st.ip+"|"+st.host;if(k===netSeen)return;netSeen=k;
- $("netText").innerHTML=st.home?"The owl is on <b>"+esc(st.homeSsid)+"</b>. Any phone on this Wi-Fi can open it at<span class=\"addr\">"+esc(st.host)+".local</span>If a phone does not find that name, use "+esc(st.ip)+".":"The owl uses its own Wi-Fi, so your phone has to leave the home Wi-Fi every time.";
- $("netBtn").textContent=st.home?"Change Wi-Fi":"Connect to the home Wi-Fi";$("netBtn").className=st.home?"wide":"wide main";
- $("shareText").textContent=st.home?"On the same Wi-Fi, point the phone camera at this code. The page opens.":"Point the phone camera at this code to join the owl's Wi-Fi. The page should open by itself.";
- $("qr").hidden=true;$("qrBtn").textContent="Show the code";$("addBtn").hidden=!st.home;addTip()}
+ $("netText").innerHTML=st.home?tr("netHome",esc(st.homeSsid),esc(st.host),esc(st.ip)):tr("netOwn");
+ $("netBtn").textContent=tr(st.home?"netChg":"netCon");$("netBtn").className=st.home?"wide":"wide main";
+ $("shareText").textContent=tr(st.home?"shHome":"shOwn");
+ $("qr").hidden=true;$("qrBtn").textContent=tr("qrShow");$("addBtn").hidden=!st.home;addTip()}
 var alone=navigator.standalone||matchMedia("(display-mode:standalone)").matches,ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),droid=/Android/.test(ua);
-function kept(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function addTip(force){
- var i="<li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li>",a="<li>Tap the <b>three dots</b> in Chrome</li><li>Tap <b>Add to Home screen</b></li>";
- $("addSteps").innerHTML=ios?i:droid?a:"<li>iPhone: <b>Share</b>, then <b>Add to Home Screen</b></li><li>Android: <b>three dots</b>, then <b>Add to Home screen</b></li>";
+ $("addSteps").innerHTML=tr(ios?"addI":droid?"addA":"addB");
  $("addTip").hidden=!st.home||(!force&&(alone||!!kept("filinAdd")))}
 $("addDone").onclick=function(){kept("filinAdd","1");$("addTip").hidden=true};
 $("addBtn").onclick=function(){go("perform");addTip(true)};
 function sheet(on){$("wifiSheet").hidden=!on}
 $("netBtn").onclick=function(){sheet(true);nets()};
-function step(h){$("step").innerHTML=h}
+var view=null;   // draws the step that is open, again after a change of the language
+function step(html,wire){view=function(){$("step").innerHTML=html();if(wire)wire()};view()}
+function redraw(){if(!view)return;var old=all("#step input").map(function(e){return [e.id,e.value,e.type]});view();
+ old.forEach(function(o){var e=$(o[0]);if(e){e.value=o[1];e.type=o[2]}});if($("see"))$("see").setAttribute("aria-checked",$("hp").type==="text")}
 function nets(){
- step('<h1>Connect the owl to your home Wi-Fi</h1><p>You do this once. After that the owl opens like any web page.</p><div id="nets"><p role="status">Looking for networks...</p></div><button class="text wide" id="skip">'+(st&&st.home?"Cancel":"Use the owl's own Wi-Fi")+'</button>');
- $("skip").onclick=function(){sheet(false);if(!st.home)post("/api/home",{own:1}).catch(oops)};var tries=0;
+ var got=null,tries=0;
+ function fill(){if(!got||!$("nets"))return;var list=got.list||[];
+  $("nets").innerHTML="";list.forEach(function(n){var b=document.createElement("button"),g=n.r>-60?3:n.r>-72?2:1;b.className="net";b.innerHTML="<span>"+esc(n.s)+"</span><i aria-label=\""+tr("signal",g)+"\">"+[1,2,3].map(function(x){return "<b class=\""+(x<=g?"y":"")+"\" style=\"height:"+x*5+"px\"></b>"}).join("")+"</i>";b.onclick=function(){password(n.s,n.l)};$("nets").appendChild(b)});
+  var o=document.createElement("button");o.className="net";o.textContent=tr(list.length?"other":"none");o.onclick=function(){password("",1)};$("nets").appendChild(o);
+  var h=document.createElement("p");h.textContent=tr("ghz");$("nets").appendChild(h)}
+ step(function(){return "<h1>"+tr("cnH")+"</h1><p>"+tr("cnP")+'</p><div id="nets"><p role="status">'+tr("look")+'</p></div><button class="text wide" id="skip">'+tr(st&&st.home?"cancel":"useOwn")+"</button>"},
+  function(){$("skip").onclick=function(){sheet(false);if(!st.home)post("/api/home",{own:1}).catch(oops)};fill()});
  (function ask(){call("/api/scan").then(function(r){return r.json()}).then(function(j){if(!$("nets"))return;
   if(j.busy&&tries++<15)return setTimeout(ask,800);
-  $("nets").innerHTML="";(j.list||[]).forEach(function(n){var b=document.createElement("button"),g=n.r>-60?3:n.r>-72?2:1;b.className="net";b.innerHTML="<span>"+esc(n.s)+"</span><i aria-label=\"signal "+g+" of 3\">"+[1,2,3].map(function(x){return "<b class=\""+(x<=g?"y":"")+"\" style=\"height:"+x*5+"px\"></b>"}).join("")+"</i>";b.onclick=function(){password(n.s,n.l)};$("nets").appendChild(b)});
-  var o=document.createElement("button");o.className="net";o.textContent=(j.list||[]).length?"Other network":"None found. Type the name";o.onclick=function(){password("",1)};$("nets").appendChild(o);
-  var h=document.createElement("p");h.textContent="Home not in the list? The owl only sees 2.4 GHz Wi-Fi.";$("nets").appendChild(h)}).catch(oops)})()}
-function password(name,lock,err){
- step("<h1>"+(name?"Password for "+esc(name):"Your Wi-Fi")+'</h1><form id="wf">'+(name?"":'<div class="field"><label for="hs">Name</label><input type="text" id="hs" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false"></div>')+
- (lock?'<div class="field"><label for="hp">Wi-Fi password</label><input type="password" id="hp" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div><p class="err" id="hErr" role="alert"></p><div class="row" style="margin:-8px 0 8px"><span id="seeL">Show the password</span><button type="button" class="switch" role="switch" id="see" aria-checked="false" aria-labelledby="seeL"></button></div>':'<p class="err" id="hErr" role="alert"></p>')+
- '<button class="main wide">Connect</button></form><button class="text wide" id="back">Back</button>');
- $("hErr").textContent=err||"";$("back").onclick=nets;var f=$(name?"hp":"hs");if(f)f.focus();
- if(lock)$("see").onclick=function(){var on=$("hp").type==="password";$("hp").type=on?"text":"password";this.setAttribute("aria-checked",on)};
- $("wf").onsubmit=function(e){e.preventDefault();var s=name||$("hs").value,p=lock?$("hp").value:"";if(!s)return $("hErr").textContent="Type the name of your Wi-Fi";if(lock&&p.length<8)return $("hErr").textContent="A Wi-Fi password has at least 8 characters";join(s,p,lock)}}
+  got=j;fill()}).catch(oops)})()}
+function password(name,lock,err){   // err: a key of the texts, and what stands for {1}
+ function wrong(k,a){err=[k,a];$("hErr").textContent=k?tr(k,a):""}
+ step(function(){return "<h1>"+(name?tr("pwH",esc(name)):tr("yourW"))+'</h1><form id="wf">'+(name?"":'<div class="field"><label for="hs">'+tr("ssid")+'</label><input type="text" id="hs" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false"></div>')+
+ (lock?'<div class="field"><label for="hp">'+tr("pwL")+'</label><input type="password" id="hp" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div><p class="err" id="hErr" role="alert"></p><div class="row" style="margin:-8px 0 8px"><span id="seeL">'+tr("see")+'</span><button type="button" class="switch" role="switch" id="see" aria-checked="false" aria-labelledby="seeL"></button></div>':'<p class="err" id="hErr" role="alert"></p>')+
+ '<button class="main wide">'+tr("conn")+'</button></form><button class="text wide" id="back">'+tr("back")+"</button>"},function(){
+  wrong.apply(null,err||[""]);$("back").onclick=nets;
+  if(lock)$("see").onclick=function(){var on=$("hp").type==="password";$("hp").type=on?"text":"password";this.setAttribute("aria-checked",on)};
+  $("wf").onsubmit=function(e){e.preventDefault();var s=name||$("hs").value,p=lock?$("hp").value:"";if(!s)return wrong("typeN");if(lock&&p.length<8)return wrong("pw8");join(s,p,lock)}});
+ var f=$(name?"hp":"hs");if(f)f.focus()}
 function join(s,p,lock){
- step("<h1>Connecting to "+esc(s)+'</h1><p role="status">Watch the owl. <b>Two slow wing beats</b> mean it is connected. <b>Red eyes</b> mean it did not work.</p><p>Your phone may lose the owl\'s Wi-Fi now. That is normal.</p><div id="lostHelp" hidden><p>Wing beats seen? Go back to your home Wi-Fi and open</p><span class="addr">'+esc(st.host)+'.local</span></div>');
- var n=0;call("/api/home",{ssid:s,pass:p}).catch(function(){}).then(function ask(){call("/api/home").then(function(r){return r.json()}).then(function(j){
+ var lost=false,n=0;
+ step(function(){return "<h1>"+tr("joinH",esc(s))+'</h1><p role="status">'+tr("joinP")+"</p><p>"+tr("joinL")+'</p><div id="lostHelp"'+(lost?"":" hidden")+"><p>"+tr("lostP")+'</p><span class="addr">'+esc(st.host)+".local</span></div>"});
+ call("/api/home",{ssid:s,pass:p}).catch(function(){}).then(function ask(){call("/api/home").then(function(r){return r.json()}).then(function(j){
   if(j.state==="ok")return joined(s,j.ip,j.host||st.host);if(j.state==="trying"&&n++<25)return setTimeout(ask,800);
-  password(s,lock,j.state==="pass"?"The Wi-Fi did not take this password. Check it and try again.":"The owl could not reach "+s+". Move it closer to the router, or pick another network.")})
-  .catch(function(){if($("lostHelp"))$("lostHelp").hidden=false;if(n++<25)setTimeout(ask,1500)})})}
+  password(s,lock,j.state==="pass"?["badP"]:["badN",s])})
+  .catch(function(){lost=true;if($("lostHelp"))$("lostHelp").hidden=false;if(n++<25)setTimeout(ask,1500)})})}
 function joined(s,ip,host){
- step("<h1>The owl is on "+esc(s)+"</h1><ol><li>Put your phone back on <b>"+esc(s)+'</b></li><li>Open this address in the browser</li></ol><span class="addr">'+esc(host)+'.local</span><p>If it does not open, try '+esc(ip)+'.</p><button class="main wide" id="open">Open the owl</button>');
- $("open").onclick=function(){location.href="http://"+host+".local/"}}
+ step(function(){return "<h1>"+tr("okH",esc(s))+"</h1><ol><li>"+tr("ok1",esc(s))+"</li><li>"+tr("ok2")+'</li></ol><span class="addr">'+esc(host)+".local</span><p>"+tr("okIp",esc(ip))+'</p><button class="main wide" id="open">'+tr("okBtn")+"</button>"},
+  function(){$("open").onclick=function(){location.href="http://"+host+".local/"}})}
+
+// ---- after a change of the language: the texts that the script has written ----
+function fit(){all(".grid4").forEach(function(g){g.classList.remove("two");if(all("#"+g.id+" button").some(function(b){return b.scrollWidth>b.clientWidth}))g.classList.add("two")})}   // long words: 2 in a row
+function relabel(){
+ $("link").textContent=tr(linkIs);$("qrBtn").textContent=tr($("qr").hidden?"qrShow":"qrHide");testText();
+ all("#fx button").forEach(function(b,i){b.textContent=tr("fx"+i)});all("#sw button").forEach(function(b,i){b.title=tr("c"+i);b.setAttribute("aria-label",b.title)});
+ Array.prototype.forEach.call($("limit").options,function(o){o.textContent=+o.value?tr("ma",o.value):tr("noLim")});
+ $("pair").innerHTML="";netSeen="";fit();if(st){$("ma").textContent=st.ma;show()}else picked();if(!$("wifiSheet").hidden)redraw()}
+addEventListener("resize",fit);
 
 var asked=false,take0=take;take=function(j){take0(j);if(!asked){asked=true;if(!j.home&&!j.ownOk){sheet(true);nets()}}};
-go("perform");poll();setInterval(poll,2000);requestAnimationFrame(draw);
+speak(lang);go("perform");poll();setInterval(poll,2000);requestAnimationFrame(draw);
 </script>
 </body>
 </html>

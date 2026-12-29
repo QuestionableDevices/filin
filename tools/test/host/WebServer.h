@@ -12,6 +12,7 @@ extern bool dnsOn();
 #define HTTP_POST 2
 extern uint32_t SKEW;
 extern std::string(*AVG)();    // output averaged over time since the last call, as the eye sees it
+extern std::string(*EARS)();   // the fake microphone and what the lamp makes of it
 extern std::string(*FINE)();   // the last frame before rounding: left 7, right 7, 2 eyes
 struct WebServer{int fd=-1,c=-1;std::map<std::string,std::function<void()>>h;std::function<void()>nf;std::map<std::string,String>a;std::string u,hd;
  WebServer(int){} void on(const char*p,int m,void(*f)()){h[std::string(m==1?"GET ":"POST ")+p]=f;} void onNotFound(void(*f)()){nf=f;}
@@ -27,6 +28,7 @@ struct WebServer{int fd=-1,c=-1;std::map<std::string,std::function<void()>>h;std
   if(r.empty()){close(c);return;} a.clear();hd.clear();auto m=r.substr(0,r.find(' '));auto p=r.substr(m.size()+1);p=p.substr(0,p.find(' '));auto q=p.find('?');if(q!=std::string::npos){args(p.substr(q+1));p=p.substr(0,q);}u=p;if(cl)args(r.substr(he+4,cl));
   if(p=="/__px"){String o="{";for(auto&e:PX){if(o.size()>1)o+=",";o+="\""+std::to_string(e.first)+"\":[";for(size_t i=0;i<e.second.size();i++)o+=(i?",":"")+std::to_string(e.second[i]);o+="]";}send(200,"application/json",o+"}");}
   else if(p=="/__avg")send(200,"application/json",String(AVG()));
+  else if(p=="/__mic")send(200,"application/json",String(EARS()));
   else if(p=="/__fine")send(200,"application/json",String(FINE()));
   else if(p=="/__radio"){if(hasArg("phones"))WiFi.phones=arg("phones").toInt();if(hasArg("drop"))WiFi.lost(arg("drop").toInt());   // the state of the radio, and phones on the own Wi-Fi
    send(200,"application/json",String("{\"ap\":"+std::to_string(WiFi.ap)+",\"dns\":"+std::to_string(dnsOn())+",\"sleep\":"+std::to_string(WiFi.sleep)+",\"busy\":"+std::to_string(WiFi.busy)+",\"on\":\""+WiFi.on+"\",\"mdns\":\""+MDNS.n+"\"}"));}

@@ -13,7 +13,11 @@ static const int PAIRS = 7;          // 0 = bottom light, wings raised; 6 = top 
 static const int STRIPS_PER_WING = 2;  // two strips in parallel, so real current is doubled
 
 enum Effect : uint8_t {
-  FX_STEADY, FX_RAINBOW, FX_FLYING, FX_GLIDE, FX_BREATHE, FX_EMBERS, FX_TWINKLE, FX_AURORA, FX_COUNT
+  FX_STEADY, FX_RAINBOW, FX_FLYING, FX_GLIDE, FX_BREATHE, FX_EMBERS, FX_TWINKLE, FX_AURORA,
+#if MIC
+  FX_BEAT, FX_LEVEL,        // at the end, so that saved scenes stay valid. Without a mic they look like FX_STEADY
+#endif
+  FX_COUNT
 };
 
 struct RGB { uint8_t r, g, b; };    // a color as it is saved and sent
@@ -107,6 +111,27 @@ static inline float glidePos(uint32_t t) {
   return pos < 0 ? 0 : (pos > 6 ? 6 : pos);
 }
 
+#if MIC
+// ---------- wings that follow music ----------
+struct Music {
+  float on;                 // 0 = the scene stands still, 1 = the music moves it. Slides, so silence is no jump
+  float beat;               // 0 = wings up, 1 = down
+  float level;              // loudness 0..1
+  bool  hit;                // a beat came, the wings are on their way down
+};
+static Music music = { 0, 0, 0, false };
+// down in 90 ms when a beat comes, then slower back up. A new beat starts from where the wings are
+static inline void beatStep(Music &m, bool beat, float ms) {
+  if (beat) m.hit = true;
+  if (m.hit) { m.beat += ms / 90; if (m.beat >= 1) { m.beat = 1; m.hit = false; } }
+  else m.beat = clamp01(m.beat - ms / 380);
+}
+static inline float musicLight(uint8_t fx, int p, const Music &m) {
+  float pos = fx == FX_BEAT ? 6 * smooth(m.beat) : 6 * (1 - m.level);
+  return 1 + (spot(p, pos) - 1) * m.on;
+}
+#endif
+
 // ---------- effects: colour of one pair at effect time t (ms) ----------
 static Fine effectPixel(const Look &k, int w, int p, uint32_t t) {
   Fine c = fine(k.wing[w][p]);
@@ -145,6 +170,12 @@ static Fine effectPixel(const Look &k, int w, int p, uint32_t t) {
       lv = 0.15f + 0.85f * m;
       break;
     }
+#if MIC
+    case FX_BEAT:
+    case FX_LEVEL:
+      lv = musicLight(k.fx, p, music);
+      break;
+#endif
     default:
       return c;
   }

@@ -94,7 +94,9 @@ If you switched the owl off on the page, it stays dark when you plug it in again
 **Reset the Wi-Fi settings:** unplug the owl, take out the two screws of the back panel and take it off. Plug the USB cable into the panel alone and press the small BOOT button on the board 8 times quickly. It worked when the Wi-Fi `filin` shows up on your phone. Your scenes stay.
 
 ## 7. Who can control it
-Everyone on your home Wi-Fi. The owl has no account, sends nothing to the internet and has no camera or microphone. Your Wi-Fi password is stored on the board inside the owl, so reset the Wi-Fi settings before you give the owl away.
+Everyone on your home Wi-Fi. The owl has no account, sends nothing to the internet and has no camera. It comes without a microphone. Your Wi-Fi password is stored on the board inside the owl, so reset the Wi-Fi settings before you give the owl away.
+
+**Only if somebody built the optional microphone into your owl:** it is off until you turn it on in **Settings > Microphone**, and a reset of the Wi-Fi settings turns it off again. It listens only while the movement Beat or Level is showing, and then the page shows a red sign at the top. The owl turns the sound into loudness and beat and throws it away at once. It does not record, save or send anything. If there is no **Microphone** in the settings, your owl has none.
 
 ---
 

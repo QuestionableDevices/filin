@@ -12,7 +12,7 @@
 
 </div>
 
-> **Test version, December 2026.** The software passes its tests on a PC. The new owl is checked only in the 3D model: it has not been printed as a whole, and nobody has measured its light or heat on a real one. If you build it now, you are one of the first. Something does not fit or work? Open an issue.
+> **Test version, December 2026.** The software passes its tests on a PC. The newest version has not run on a real lamp yet. The new owl is checked only in the 3D model: it has not been printed as a whole, and nobody has measured its light or heat on a real one. If you build it now, you are one of the first. Something does not fit or work? Open an issue.
 
 By day filin is a small dark owl. In the evening 28 LEDs inside its body shine through narrow openings and draw wings, horns and tail feathers on the wall, about a meter wide. The wings can beat, glide and breathe. The eyes glow and blink.
 
@@ -49,7 +49,7 @@ You print it, solder a few wires and control it from any phone. No app, no accou
 - **Each wing and the eyes** in their own color
 - **Works on your home Wi-Fi** at `filin.local`. Everybody at home can use it
 - **Without a phone:** switch it on, then quickly off and on again, and the next scene starts
-- **Private:** no camera, no microphone, nothing goes to the internet
+- **Private:** no camera, nothing goes to the internet. It comes without a microphone; if you add the optional one, it is off until you turn it on
 - **Open:** your computer or your smart home can control it too, see the [examples](EXAMPLES.md)
 
 The page comes from the owl itself. You open it in the browser of your phone, there is nothing to install.

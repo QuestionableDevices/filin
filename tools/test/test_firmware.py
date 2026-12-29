@@ -9,8 +9,13 @@ def req(p,d=None,raw=False):
     try: x=U.urlopen(r,timeout=5); b=x.read().decode(); 
     except U.HTTPError as e: return e.code,e.read().decode()
     return b if raw else json.loads(b)
-def run():
-    os.makedirs('run',exist_ok=True); p=subprocess.Popen(['../hostfilin'],cwd='run',stdout=open('run/log','a'),stderr=subprocess.STDOUT); time.sleep(.7); return p
+def run(exe='../hostfilin'):
+    os.makedirs('run',exist_ok=True); p=subprocess.Popen([exe],cwd='run',stdout=open('run/log','a'),stderr=subprocess.STDOUT); time.sleep(.7); return p
+def run_mic(what):   # the firmware with MIC 1. What is on the pin of the mic stands in run/mic, see host/driver/i2s_std.h
+    if os.name!='nt' and not globals().get('MIC_EXE'):
+        globals()['MIC_EXE']=True; subprocess.run(['g++','-std=gnu++17','-w','-DMIC=1','-Ihost','-I../..','host/main.cpp','-o','hostfilin_mic'],check=True)
+    os.makedirs('run',exist_ok=True); plays(what); return run('../hostfilin_mic')
+def plays(what): open('run/mic','w').write(what)
 def skew(ms):req('/__skew?ms=%d'%ms,raw=True); time.sleep(.05)
 def px(): return req('/__px')
 def press(n,pin=3):
@@ -242,21 +247,30 @@ p.kill(); t=open('run/log').read(); ok('no memory errors in part 11','runtime er
 # ==== PART 12: the page: same math as effects.h, web_page.h is up to date, icon. ====
 H=os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else ROOT+'/tools/test'; W=H+'/../web/'
 shutil.rmtree('run',ignore_errors=True); os.makedirs('run')
-b=subprocess.run(['g++','-std=gnu++17','-w',H+'/host/math.cpp','-o','hostmath.exe','-static'],capture_output=True,text=True); ok('math program builds',b.returncode==0,b.stderr[-400:]); open('run/math.txt','w').write(subprocess.run([os.path.abspath('hostmath.exe')],capture_output=True,text=True).stdout)
-j=subprocess.run(['node',H+'/host/math.js',W+'page.html','run/math.txt'],capture_output=True,text=True); d=(j.stdout.split() or ['99'])[0]
-ok('page: effects as in effects.h, at most half a step of 255 apart',float(d)<.5,(j.stdout,j.stderr[-400:]))
 fill=lambda s: s.replace('\r','')
 import re
-page=open(W+'page.html',encoding='utf-8').read(); built=open(H+'/../../web_page.h',encoding='utf-8').read()
-want=re.split('@(?:W|H|MAPS|OWL|BOX|EYES)@',fill(page).strip()); ok('web_page.h was built from this page.html',len(want)==7 and all(x in fill(built) for x in want))
+MIC_PART=r'(?s)(?:<!--|/\*)MIC(?:-->|\*/)(.*?)(?:<!--|/\*)END(?:-->|\*/)'   # what only an owl with a microphone gets
+both=open(W+'page.html',encoding='utf-8',newline='').read(); pages=[re.sub(MIC_PART,'',both),re.sub(MIC_PART,r'\1',both)]
+for m in (0,1):
+    open(f'run/page{m}.html','w',encoding='utf-8',newline='').write(pages[m])
+    b=subprocess.run(['g++','-std=gnu++17','-w',f'-DMIC={m}',H+'/host/math.cpp','-o',f'hostmath{m}.exe','-static'],capture_output=True,text=True); ok('math program builds',b.returncode==0,b.stderr[-400:]); open(f'run/math{m}.txt','w').write(subprocess.run([os.path.abspath(f'hostmath{m}.exe')],capture_output=True,text=True).stdout)
+    j=subprocess.run(['node',H+'/host/math.js',f'run/page{m}.html',f'run/math{m}.txt'],capture_output=True,text=True); d=(j.stdout.split() or ['99'])[0]
+    ok(f'page, MIC {m}: effects as in effects.h, at most half a step of 255 apart',float(d)<.5 and int(j.stdout.split()[1])>(42000,52000)[m],(j.stdout,j.stderr[-400:]))
+built=fill(open(H+'/../../web_page.h',encoding='utf-8',newline='').read())
+for m in (0,1):   # as the compiler sees it
+    b=re.sub(r'(?s)\n#if MIC\nR"PAGE\((.*?)\)PAGE"\n#endif\n',lambda x:'R"PAGE('+x[1]+')PAGE"' if m else '',built).replace(')PAGE"R"PAGE(','')
+    want=re.split('@(?:W|H|MAPS|OWL|BOX|EYES)@',fill(pages[m]).strip()); ok(f'web_page.h was built from this page.html, MIC {m}',len(want)==7 and all(x in b for x in want))
 p=run(); r=U.urlopen(B+'/icon.png'); i=r.read(); ok('icon is served',i==open(W+'icon.png','rb').read() and r.headers['Content-Type']=='image/png')
 h=req('/',raw=True); ok('power limit: the choices and the text',all(x in h for x in ('<option value="2000">','<option value="0">No limit','Only for weak USB adapters. If the owl flickers or restarts, choose a lower limit.'))); ok('page is served whole',h.startswith('<!DOCTYPE html>') and h.rstrip().endswith('</html>') and '@' not in ''.join(re.findall('=@[A-Z]+@',h)))
 w=subprocess.run(['node',H+'/host/wall.js',W+'page.html'],capture_output=True,text=True); ok('preview: faint light keeps its color',float((w.stdout.split() or ['99'])[0])<8,(w.stdout,w.stderr[-400:]))
+w=subprocess.run(['node',H+'/host/words.js','run/page0.html',W+'../../filin.ino'],capture_output=True,text=True,encoding='utf-8'); ok('languages: all keys, fixed names, language of the phone, note with the button to English',w.stdout.startswith('ok en ru zh '),(w.stdout,w.stderr[-600:]))
 ok('sideways: preview and controls side by side','@media(max-height:500px) and (min-width:640px){.wrap{max-width:none;display:grid' in h)
 ok('the page says who has the button','Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.' in h)
 ok('tab bar is solid',re.search(r'\nnav\{[^}]*background:#121014',h))
 ok('single lights: 4 in a row','#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}' in h)
 ok('Color brightness, not Strength','>Color brightness <' in h and 'Strength' not in h)
+w=subprocess.run(['node',H+'/host/words.js','run/page1.html',W+'../../filin.ino'],capture_output=True,text=True,encoding='utf-8'); ok('languages, with a microphone',w.stdout.startswith('ok en ru zh '),(w.stdout,w.stderr[-600:]))
+ok('MIC 0: nothing about a microphone on the page',not re.search(r'(?i)\bmic|microphone|микрофон|麦克|music|"Beat"',h) and len(h)>50000,re.findall(r'(?i).{20}(?:\bmic|music).{20}',h))
 p.kill()
 
 # ==== PART 13: settings saved by an older firmware, with two paired remotes in the bytes that are unused now. ====
@@ -280,3 +294,63 @@ ok('the look belongs to the marked scene again',b['scene']==7 and all(b[k]==fore
 same=('on','master','limit','layout','show','showSec','homeSsid','ownOk','defPass'); ok('all other settings stay, dark stays dark',all(b[k]==a[k] for k in same),[(k,a[k],b[k]) for k in same if a[k]!=b[k]])
 skew(3500); time.sleep(.3); p.kill(); p=run(); s=state(); ok('also after a power cut',s['scenes']==first and s['colors']==forest['colors'] and all(s[k]==a[k] for k in same) and open('run/nvs_home','rb').read()==home,s)
 p.kill(); t=open('run/log').read(); ok('no memory errors in part 14','runtime error' not in t and 'Sanitizer' not in t,t[-500:])
+
+# ==== PART 15: what the microphone hears, without the lamp: is it found, are beats counted. And the lamp without one. ====
+H=os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else ROOT+'/tools/test'; T=H+'/../..'
+shutil.rmtree('run',ignore_errors=True); os.makedirs('run')
+b=subprocess.run(['g++','-std=gnu++17','-Wall','-O1','-fsanitize=undefined','-fsanitize-undefined-trap-on-error',H+'/host/ear.cpp','-o','hostear.exe','-static'],capture_output=True,text=True); ok('ear program builds, no warnings',b.returncode==0 and not b.stderr,b.stderr[-600:])
+b=subprocess.run([os.path.abspath('hostear.exe')],capture_output=True,text=True); ok('made-up sounds: mic found or not, beats, loudness, no overflow',b.returncode==0 and b.stdout.startswith('ok '),(b.returncode,b.stdout[-600:]))
+text=lambda f: open(T+'/'+f,encoding='utf-8').read()
+ok('the test sketch works with the same numbers as the owl',text('mic.h')==text('tools/test/mic_test/mic.h'))
+ok('the owl comes without a microphone','\n#define MIC 0\n' in text('filin.ino'))
+import re
+block=re.search(r'(?s)\n#define EYES_PIN.*?\nstatic_assert\([^\n]*',text('filin.ino'))[0]   # only the pins, the whole program is built above
+def compiles(mic,change=lambda s:s):
+    n=change(block); r=subprocess.run(['g++','-std=gnu++17','-fsyntax-only',f'-DMIC={mic}','-xc++','-'],input=n,capture_output=True,text=True)
+    return 'One pin is used for two things' in r.stderr, r.returncode, n!=block, r.stderr[-300:]
+pin=lambda name,n: lambda s: re.sub(r'(#define '+name+r' +)\d+',r'\g<1>%d'%n,s)
+for m in (0,1): c=compiles(m); ok(f'pins are fine, MIC {m}',c[1]==0,c)
+for m,name,n in ((0,'BUTTON_PIN',7),(0,'LEFT_PIN',9),(1,'MIC_SD',5),(1,'MIC_WS',9),(1,'MIC_SCK',4)): c=compiles(m,pin(name,n)); ok(f'one pin used twice stops the compiler: MIC {m}, {name} {n}',c[0] and c[1] and c[2],c)
+c=compiles(1,pin('BUTTON_PIN',5)); ok('with a mic the old button pin does not count',c[1]==0 and c[2],c)
+p=run(); a=state(); ok('MIC 0: no mic in the state',not {'mic','frameUs','micUs'}&set(a) and req('/__mic')=={'mic':0},a)
+req('/api/set',{'mic':1}); ok('MIC 0: the switch does nothing',not os.path.exists('run/nvs_mic') and 'mic' not in state()); req('/api/set',{'fx':8}); ok('MIC 0: no movement 8',state()['fx']<8,state()['fx'])
+p.kill()
+
+# ==== PART 16: is a microphone there? ====
+ear=lambda: req('/__mic')
+for what in ('zero','noise','small'):
+    shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); p=run_mic(what); ok(f'no mic ({what}): looks for it, then gives up',soon(lambda:ear()['there']) and (time.sleep(3) or soon(lambda:not ear()['there'])),ear())
+    s=state(); e=ear(); ok(f'no mic ({what}): the page hears nothing about one','mic' not in s and not e['runs'] and e['down']==1,(s.get('mic'),e))
+    req('/api/set',{'mic':1,'fx':8}); time.sleep(.3); ok(f'no mic ({what}): cannot be turned on','mic' not in state() and not ear()['runs'] and not os.path.exists('run/nvs_mic'))
+    p.kill()
+for what in ('quiet','tone','beat'):
+    shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); p=run_mic(what); ok(f'mic ({what}): found, and off',soon(lambda:state().get('mic')==0) and not ear()['runs'],(state().get('mic'),ear()))
+    p.kill()
+ok('pins as in the drawing, pull-down on after the setup',e['pins']==[3,4,10] and e['down']==1,e)
+
+# ==== PART 17: with a microphone: off until it is wanted, wings follow the beat, silence, nothing gets out. ====
+ear=lambda: req('/__mic'); shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); air(CASA)
+p=run_mic('beat'); ok('found',soon(lambda:state().get('mic')==0)); LOOK={'colors':'FFFFFF'*16,'fx':8,'depth':100,'master':100,'lb':100,'rb':100,'eb':100,'blink':0}
+req('/api/set',LOOK); time.sleep(1); a=watch(1); ok('off: the music movement stands still, the mic sleeps',state()['mic']==0 and not ear()['runs'] and all(x==a[0] for x in a))
+calm=state()['ma']; req('/api/set',{'mic':1}); ok('on: it listens and says so',soon(lambda:state()['mic']==2) and ear()['runs']==1)
+time.sleep(1.5); n=0; up=True; t0=time.time(); st=[]
+while time.time()-t0<6:
+    e=ear(); st.append(state())
+    if up and e['beat']>.8: n+=1; up=False
+    if e['beat']<.4: up=True
+ok('Beat: 12 beats in 6 s',10<=n<=13,n)
+still=lambda s:{k:v for k,v in s.items() if k not in ('up','heap','sendUs','sendHz','frameUs','micUs','rssi','dither','left')}
+ok('the state tells nothing about the sound',all(still(x)==still(st[0]) for x in st) and st[0]['ma']==calm,[(k,st[0][k],x[k]) for x in st for k in still(x) if x[k]!=st[0][k]][:5])
+ok('no name in the state that is not known',set(st[0])-set(a0 for a0 in still(st[0]))<={'up','heap','sendUs','sendHz','frameUs','micUs','rssi','dither','left'} and not {'loud','bass','level','beat'}&set(st[0]))
+v=watch(1.5); w=[x['7'][18] for x in v]; ok('the wings really move',min(w)<40 and max(w)>150,(min(w),max(w)))
+req('/api/set',{'fx':9}); plays('tone'); time.sleep(5); a=px(); ok('Level: loud, the top light is bright, the lowest dark',a['7'][0]>200 and a['7'][18]<30,a['7']); ok('the sound is read without waiting, the lights go on as fast as before',soon(lambda:state()['sendHz']>100),state()['sendHz'])   # a read that waits for sound would give 62
+plays('quiet'); time.sleep(1); ok('silence: still listens',state()['mic']==2 and ear()['on']==1); time.sleep(4); m=ear()['on']; ok('silence: goes back slowly',0<m<1,m); time.sleep(3.5); a=px(); ok('silence: the still scene again',ear()['on']==0 and min(a['7'])>200,a['7'])
+plays('beat'); time.sleep(1.5); ok('music again: wings again',ear()['on']==1)
+req('/api/set',{'fx':0}); time.sleep(.2); ok('another movement: the mic sleeps',state()['mic']==1 and not ear()['runs'])
+req('/api/set',{'fx':9}); time.sleep(.2); ok('back: it listens',ear()['runs']==1); req('/api/set',{'on':0}); time.sleep(.2); ok('lights off: the mic sleeps',state()['mic']==1 and not ear()['runs']); req('/api/set',{'on':1})
+s=req('/__pin?p=3&v=0',raw=True); time.sleep(.6); x=state(); req('/__pin?p=3&v=1',raw=True); time.sleep(.6); ok('pin 3 is no button now',state()['scene']==x['scene'] and state()['on']==1 and state()['master']==100)
+press(1,9); ok('BOOT still is',state()['scene']!=x['scene'])
+p.kill(); p=run_mic('beat'); ok('stays on after a power cut',soon(lambda:state().get('mic') in (1,2)),state().get('mic'))
+press(8,9); ok('off again after a Wi-Fi reset',soon(lambda:not os.path.exists('run/nvs_mic')),glob.glob('run/nvs_*')); p.kill(); p=run_mic('beat'); ok('and stays off',soon(lambda:state().get('mic')==0),state().get('mic'))
+req('/api/set',{'mic':1,'fx':8}); time.sleep(.2); req('/api/set',{'mic':0}); time.sleep(.2); ok('off at once when turned off',state()['mic']==0 and not ear()['runs'])
+p.kill(); t=open('run/log').read(); ok('no memory errors in part 17','runtime error' not in t and 'Sanitizer' not in t,t[-500:])

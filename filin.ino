@@ -4,6 +4,7 @@
 //   filin.ino    hardware, button, Wi-Fi, saving
 //   effects.h    the light effects
 //   web_page.h   the control page
+//   mic.h        the optional microphone, used only with MIC 1
 //
 // Ways to control it:
 //   1. Power switch: turn on, then within 3 seconds off and on again = next scene
@@ -21,15 +22,47 @@
 #include <EEPROM.h>
 #include <esp_wifi.h>
 #include <Adafruit_NeoPixel.h>
+
+// ============== MICROPHONE, OPTIONAL ==============
+// 1 = the owl has an INMP441 microphone inside, wires: see tools/test/mic_test. Two more movements follow music: Beat and Level.
+// 0 = the normal owl: no microphone code in the program, and nothing about it on the page.
+#ifndef MIC
+#define MIC 0
+#endif
+
 #include "effects.h"
 #include "web_page.h"
+#if MIC
+#include <driver/i2s_std.h>
+#include <driver/gpio.h>
+#include "mic.h"
+#endif
 
 // ============== HARDWARE ==============
+// Pins of the ESP32-C3 Super Mini that must stay free:
+//   20, 21, 0   beside the antenna: a wire there can make the Wi-Fi fail
+//   2, 8, 9     read when the board starts: a wire there can stop it from starting. 9 is only for the BOOT button on the board
 #define EYES_PIN    5
 #define RIGHT_PIN   6
 #define LEFT_PIN    7
 #define BUTTON_PIN  3   // your own button, other leg to GND
 #define BOARD_BUTTON 9   // BOOT button that is already on the board
+#if MIC
+#define MIC_SCK     3   // the mic takes the pin of your own button: BOOT stays the button
+#define MIC_SD      4
+#define MIC_WS     10
+#endif
+
+// Every pin is one bit: if a pin is there twice, the sum is not the same as all bits together. No function in here,
+// because the Arduino IDE would then put its list of functions above the types that they need.
+#define PIN_BIT(p) (1ul << (p))
+#if MIC
+#define OTHER_PINS(op) PIN_BIT(MIC_SCK) op PIN_BIT(MIC_SD) op PIN_BIT(MIC_WS)
+#else
+#define OTHER_PINS(op) PIN_BIT(BUTTON_PIN)
+#endif
+#define ALL_PINS(op) (PIN_BIT(EYES_PIN) op PIN_BIT(RIGHT_PIN) op PIN_BIT(LEFT_PIN) op PIN_BIT(BOARD_BUTTON) op OTHER_PINS(op))
+static_assert(ALL_PINS(+) == ALL_PINS(|), "One pin is used for two things. Look at the numbers under HARDWARE in filin.ino");
 
 // ============== WI-FI ==============
 // Starting values. Change both on the page (Setup > Wi-Fi), not here:
@@ -123,6 +156,9 @@ void loadHome() {
 
 void forgetWifi() {            // back to the name and password in the printed QR code
   for (const char *k : { "ssid", "pass", "home", "ownonly" }) prefs.remove(k);
+#if MIC
+  prefs.remove("mic");         // and the microphone is off again
+#endif
 }
 
 void saveWhenQuiet() {         // waits for 3 calm seconds, to spare the flash
@@ -236,6 +272,10 @@ uint32_t fadeStart = 0;
 bool     fading = false;
 int8_t   testWing = -1, testPair = -1;   // LED test: one pair white, all else dark
 uint32_t testSince = 0;
+#if MIC
+uint32_t frameUs = 0, micUs = 0;   // the longest frame and the longest block of sound since the start, in /api/state
+void moveMusic(uint32_t now, uint32_t dt);
+#endif
 
 const uint32_t FLAP_BEAT = 650, FLAP_BEATS = 3, FLAP_FADE = 150, STARTLE_MS = 900, FADE_MS = 500;
 
@@ -424,6 +464,10 @@ void animate() {
   fxMs += whole;
   fxTime -= whole;
   updateFlap(now, dt);
+#if MIC
+  moveMusic(now, dt);
+  uint32_t t0 = micros();
+#endif
 
   if (S.look.blinkOn && (int32_t)(now - nextBlink) >= 0) {
     doBlink(true, true);
@@ -445,8 +489,114 @@ void animate() {
   setOut(outs[0], f.eye, sides);
   setOut(outs[1], f.wing[sides ? 1 : 0], upDown);
   setOut(outs[2], f.wing[sides ? 0 : 1], upDown);
+#if MIC
+  frameUs = max(frameUs, micros() - t0);
+#endif
   sendLights(true);
 }
+
+#if MIC
+// ============== MICROPHONE ==============
+// Rules: off until the user turns it on, off again after a Wi-Fi reset. It listens only while Beat or
+// Level is showing; the rest of the time it gets no clock and sleeps. The sound becomes a few numbers and is wiped at once.
+// No address of the page gives out the sound or these numbers.
+enum MicState : uint8_t { MIC_LOOKING, MIC_NONE, MIC_THERE };
+const uint32_t MIC_WAKE = 500, MIC_LOOK_MS = 3000;     // the mic needs a quarter of a second after its clock starts
+uint8_t  micState = MIC_LOOKING;
+bool     micOn = false;        // the user's switch
+bool     micRuns = false;      // the clock runs
+uint32_t micSince = 0, heardAt = 0;
+bool     micBeat = false;      // a beat since the last frame
+i2s_chan_handle_t micLine = nullptr;
+MicCheck micCheck;
+uint8_t  micGood = 0;
+Ear      ear;
+
+bool musicFx() { return S.look.fx == FX_BEAT || S.look.fx == FX_LEVEL; }
+
+void runMic(bool on) {
+  if (on == micRuns) return;
+  if (on) i2s_channel_enable(micLine); else i2s_channel_disable(micLine);
+  micRuns = on;
+  micSince = millis();
+  ear = Ear();
+  micBeat = false;
+  rev++;                       // open pages show whether it listens
+}
+
+void noMic() {
+  if (micLine) { runMic(false); i2s_del_channel(micLine); micLine = nullptr; }
+  micState = MIC_NONE;
+}
+
+void startMic() {
+  micOn = prefs.getUChar("mic", 0);
+  i2s_chan_config_t line = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+  line.dma_desc_num = 4;
+  line.dma_frame_num = MIC_BLOCK;
+  i2s_std_config_t how = {};
+  how.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(MIC_RATE);
+  how.slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO);   // L/R on GND = left
+  how.gpio_cfg.mclk = how.gpio_cfg.dout = I2S_GPIO_UNUSED;
+  how.gpio_cfg.bclk = (gpio_num_t)MIC_SCK;
+  how.gpio_cfg.ws = (gpio_num_t)MIC_WS;
+  how.gpio_cfg.din = (gpio_num_t)MIC_SD;
+  if (i2s_new_channel(&line, nullptr, &micLine) != ESP_OK) { micLine = nullptr; return noMic(); }
+  if (i2s_channel_init_std_mode(micLine, &how) != ESP_OK) return noMic();
+  gpio_pullup_dis((gpio_num_t)MIC_SD);                 // after the setup, which could change it:
+  gpio_pulldown_en((gpio_num_t)MIC_SD);                // without a mic the pin reads 0 and not noise
+  runMic(true);
+}
+
+void updateMic() {
+  if (micState == MIC_NONE) return;
+  if (micState == MIC_THERE) runMic(micOn && S.on && musicFx() && testWing < 0);
+  if (!micRuns) return;
+  static int32_t sound[MIC_BLOCK];
+  size_t got = 0;
+  i2s_channel_read(micLine, sound, sizeof(sound), &got, 0);          // takes what is there, never waits
+  int n = got / sizeof(sound[0]);
+  uint32_t now = millis();
+  if (n && now - micSince > MIC_WAKE) {
+    uint32_t t0 = micros();
+    if (micState == MIC_LOOKING) {
+      micCheck.add(sound, n);
+      if (micCheck.count >= 8 * MIC_BLOCK) {
+        micGood = micCheck.real() ? micGood + 1 : 0;                 // twice in a row
+        micCheck = MicCheck();
+        if (micGood == 2) { micState = MIC_THERE; runMic(false); }
+      }
+    } else {
+      ear.add(sound, n);
+      if (ear.beat) micBeat = true;
+      if (ear.heard) heardAt = now;
+      micUs = max(micUs, micros() - t0);
+    }
+  }
+  memset(sound, 0, sizeof(sound));
+  if (micState == MIC_LOOKING && now - micSince > MIC_LOOK_MS) noMic();
+}
+
+void moveMusic(uint32_t now, uint32_t dt) {            // once for each frame
+  bool on = micRuns && heardAt && now - heardAt < 3000;
+  music.on = clamp01(music.on + (on ? dt / 500.0f : dt / -4000.0f));  // in silence slowly back to the still scene
+  music.level = ear.level;
+  beatStep(music, micBeat, dt);
+  micBeat = false;
+}
+
+// The current goes up and down with the wings, so with music it would tell how loud the room is. Then the
+// page gets the current of the scene standing still.
+uint32_t calmMa() {
+  if (music.on <= 0 || !musicFx()) return nowMa;
+  Music now = music;
+  music.on = 0;
+  Frame f;
+  renderScene(f, millis());
+  music = now;
+  return limitCurrent(f, S.limitMa);
+}
+#endif
 
 // ============== POWER SWITCH ==============
 // The chip cannot tell how long it was off. So: a power-on that follows a run
@@ -475,7 +625,10 @@ int8_t   rampDir = -1;
 
 void updateButton() {
   uint32_t now = millis();
-  bool down = digitalRead(BUTTON_PIN) == LOW || digitalRead(BOARD_BUTTON) == LOW;
+  bool down = digitalRead(BOARD_BUTTON) == LOW;
+#if !MIC
+  down = down || digitalRead(BUTTON_PIN) == LOW;
+#endif
   if (down != btnDown && now - btnEdge > 25) {
     btnDown = down;
     btnEdge = now;
@@ -667,7 +820,13 @@ String stateJson() {
   o.reserve(1500);
   o += "{\"rev\":" + String(rev) + ",\"on\":" + String(S.on) + ",\"master\":" + String(S.master);
   o += ",\"scene\":" + String(S.scene) + ",\"show\":" + String(S.autoShow) + ",\"showSec\":" + String(S.autoSec);
-  o += ",\"layout\":" + String(layout) + ",\"limit\":" + String(S.limitMa) + ",\"ma\":" + String(nowMa);
+  o += ",\"layout\":" + String(layout) + ",\"limit\":" + String(S.limitMa);
+#if MIC
+  o += ",\"ma\":" + String(calmMa()) + ",\"frameUs\":" + String(frameUs) + ",\"micUs\":" + String(micUs);
+  if (micState == MIC_THERE) o += ",\"mic\":" + String(!micOn ? 0 : micRuns ? 2 : 1);   // off, on, on and listening
+#else
+  o += ",\"ma\":" + String(nowMa);
+#endif
   o += ",\"dither\":" + String(dithering) + ",\"sendUs\":" + String(sendUs) + ",\"sendHz\":" + String(sendHz) + ",\"heap\":" + String(ESP.getMinFreeHeap());   // least free memory since the start
   o += ",\"homeSsid\":" + jsonText(home.ssid) + ",\"ownOk\":" + String(ownOnly || askedOff);
   o += ",\"home\":" + String(net == NET_HOME) + ",\"ip\":\"" + (net == NET_HOME ? WiFi.localIP() : apIP).toString() + "\",\"host\":\"" + hostName + "\"";
@@ -723,6 +882,9 @@ void handleSet() {
   if (takeNum("showSec", 5, 600, v)) S.autoSec = v;
   if (takeNum("layout", 0, 3, v) && v != layout) { layout = v; prefs.putUChar("layout", v); }
   if (takeNum("limit", 0, 5000, v)) S.limitMa = (v && v < 200) ? 200 : v;
+#if MIC
+  if (micState == MIC_THERE && takeNum("mic", 0, 1, v) && v != micOn) { micOn = v; prefs.putUChar("mic", v); updateMic(); }
+#endif
   if (server.hasArg("colors")) {           // 16 colours: left 1..7, right 1..7, two eyes
     String h = server.arg("colors");
     if (h.length() != 96) return fail("colors: need 96 hex digits");
@@ -908,7 +1070,9 @@ void startRadio() {
 // ============== START ==============
 void setup() {
   Serial.begin(115200);
+#if !MIC
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+#endif
   pinMode(BOARD_BUTTON, INPUT_PULLUP);
   eyes.begin();
   leftWing.begin();
@@ -921,6 +1085,9 @@ void setup() {
   fadeFromNow();
   startPowerSwitch();
   startRadio();
+#if MIC
+  startMic();
+#endif
 }
 
 void loop() {
@@ -929,6 +1096,9 @@ void loop() {
   updatePowerSwitch();
   updateButton();
   updateNet();
+#if MIC
+  updateMic();
+#endif
   animate();
   ditherLights();
   saveWhenQuiet();
