@@ -78,7 +78,7 @@ You need a 3D printer, a soldering iron and an evening or two. The [full guide](
 | You want to | Go to |
 |---|---|
 | Build your own owl | [Guide, part 2](GUIDE.md#part-2-build-your-owl) |
-| Connect a finished owl | [Guide, part 1](GUIDE.md#part-1-use-your-owl), or the [web page with pictures](https://kre0l.github.io) |
+| Connect a finished owl | [Guide, part 1](GUIDE.md#part-1-use-your-owl), or the [web page with pictures](https://questionabledevices.github.io) |
 | Look at the parts and download them | [3D models](3D_MODELS.md) |
 | Control the owl from a computer | [Examples](EXAMPLES.md) |
 | Change the software | The light effects are in `effects.h`, the page is in `tools/web/` |
