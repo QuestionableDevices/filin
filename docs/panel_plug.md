@@ -32,9 +32,13 @@ The slot of the box header and the key of the plug point **up**, so the panel ca
 - Check that 5V and G are not joined before you switch it on for the first time.
 
 ## Building it in
+![Left: the open body from behind, with the bridge, the box header, the LED seats and the three cables. Right: the solder side of the box header with the numbers of its ten contacts](../guide/body.png)
+
+The numbers on the right follow the usual order of such a box header. They were not compared with a real part: the beeper wins over the picture.
+
 1. Press the cable into the plug, flat in a vise. Leave the clip off.
 2. Put the plug into its holder on the panel, with a drop of glue at each end. Lead the cable under the two small bridges. Below the second bridge split the end of the cable: the 5V and G wires in one group, the three signal wires in the other. **The two groups cross there**, as in the picture. Then lead them **around the ESP seat**, one group on each side, and in to their pins from the side. **Keep all wires away from the lip:** the Wi-Fi antenna sits under it, and metal beside it can stop the Wi-Fi. Pins 20, 21 and 0 next to it stay empty. Twist the three 5V wires into one end, solder it and cover it with heat shrink tube, and do the same with the three G wires. Solder them to the ESP.
-3. Cut the solder pins of the box header to about 2 mm. Solder the three cables of the body to them and lead them along the arms of the contact bridge.
+3. Cut the solder pins of the box header to about 2 mm. Solder the three cables of the body to them and lead them along the arms of the contact bridge. The two LED cables go down the front wall between the two LED seats, to the lower end of the strips. Keep all wires behind the box header short and close together.
 4. Glue in the contact bridge. No measuring: slide it in from the wall side and push it **up** until both round notches touch the two screw posts. Its thick ends are then almost level with the front of the posts. Tape it and let the glue set.
 5. Line up the box header by gluing: push it onto the plug on the panel, put a little slow glue (epoxy) into the frame of the bridge, close the panel with its screws and let it set. Keep the glue away from the mouth of the box header.
 6. Open and close the panel a few times. It must go without force.
