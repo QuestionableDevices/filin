@@ -1,0 +1,7 @@
+tools/test/hostfilin
+tools/test/hostmath.exe
+tools/test/run/
+tools/release/out/
+nvs_*
+__pycache__/
+light_trace.png

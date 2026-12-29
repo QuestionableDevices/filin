@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>filin</title>
+<!--META-->
+<meta name="theme-color" content="#0b0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Owl">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0a0c;--card:#1c1a1f;--up:#2a272e;--line:#3b3740;--text:#f4f1f5;--soft:#b3acb8;--glow:#ffb52e;--on-glow:#1a1200;--bad:#ff8f7d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(104px + env(safe-area-inset-bottom))}
+#tab-design{padding-bottom:76px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:active{background:var(--up)}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--glow)}
+button.main{background:var(--glow);color:var(--on-glow);font-weight:650}
+button.wide{width:100%}
+button.text{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+h2{font-size:18px;font-weight:650;margin:26px 0 10px}
+h3{font-size:16px;font-weight:600;margin:20px 0 6px}
+p{margin:0 0 12px;color:var(--soft);font-size:15px}p b{color:var(--text);font-weight:600}
+.stage{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:env(safe-area-inset-top) 0 8px}
+.bar{position:absolute;z-index:1;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#link{font-size:14px;color:var(--soft)}#link.lost{color:var(--bad)}
+#power{pointer-events:auto;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(28,26,31,.85)}
+#power svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#power[aria-pressed=true]{background:var(--glow);color:var(--on-glow);box-shadow:none}
+canvas.owl{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#030304;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grid4 button{padding:8px 2px;font-size:15px}
+.scene{padding:0;text-align:left;overflow:hidden;display:block;position:relative}
+.scene canvas{display:block;width:100%;height:auto;background:#030304}
+.scene span{display:block;padding:9px 12px 11px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scene[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px var(--glow);pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.slider{margin:0 0 10px}
+.slider label{display:flex;justify-content:space-between;font-size:15px}
+.slider output{color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
+.big{position:relative;margin:4px 0 0}
+.big label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;pointer-events:none;font-weight:600;color:transparent;background:linear-gradient(90deg,var(--on-glow) var(--v,50%),var(--text) var(--v,50%));-webkit-background-clip:text;background-clip:text}
+.big output{color:transparent}
+.big input{height:58px;border-radius:16px;overflow:hidden;display:block}
+.big input::-webkit-slider-runnable-track{height:58px;border-radius:16px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
+.big input::-moz-range-track{height:58px;border-radius:16px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
+.big input::-webkit-slider-thumb{width:28px;height:58px;margin:0;border:0;border-radius:0;background:none}
+.big input::-moz-range-thumb{width:28px;height:58px;border:0;background:none}
+input[type=text],input[type=password],select{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 14px}
+.field{margin-bottom:12px}.field label{display:block;font-size:15px;margin-bottom:5px}
+.pick{display:flex;gap:6px;margin-bottom:12px}
+.pick button{flex:1;padding:8px 2px}
+#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sw button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.switch{position:relative;width:58px;min-height:34px;height:34px;border-radius:17px;padding:0;flex:none;background:var(--line)}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked=true]{background:var(--glow)}
+.switch[aria-checked=true]::after{transform:translateX(24px)}
+.tip{background:var(--card);border-radius:18px;padding:16px;margin:14px 0 0}
+.tip button:not(.main){background:var(--up)}.tip h2{margin:0 0 6px}.tip ol,.sheet ol{margin:0 0 12px;padding-left:22px;font-size:15px}.tip li,.sheet li{margin:4px 0}
+.home{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.home .ico{width:56px;height:56px;border-radius:13px;flex:none}
+.home h2{margin:0}.home p{margin:0}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:550;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin:0 6px 4px;flex:none}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details>div{padding-bottom:16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#121014;border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
+nav div{max-width:488px;margin:0 auto;display:flex;gap:8px}
+nav button{flex:1;background:none;color:var(--soft);min-height:52px}
+nav button[aria-selected=true]{color:var(--text);font-weight:650;background:var(--up)}
+#keep{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;max-width:488px;margin:0 auto;background:var(--up);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 30px #000a}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:488px;margin:0 auto;background:var(--text);color:#17141a;border-radius:14px;padding:13px 16px;text-align:center}
+.sheet{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet>div{max-width:440px;margin:0 auto}
+.sheet h1{font-size:28px;line-height:1.12;letter-spacing:-.01em;margin:18px 0 8px;text-wrap:balance}
+.sheet canvas.mini{display:block;width:100%;height:auto;border-radius:18px;background:#030304}
+.net{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:56px;margin-bottom:8px;font-weight:550}
+.net i{display:flex;gap:3px;align-items:flex-end;height:16px;flex:none}.net i b{width:4px;border-radius:2px;background:var(--line)}.net i b.y{background:var(--text)}
+.addr{display:block;font-size:26px;font-weight:650;letter-spacing:-.01em;color:var(--text);margin:2px 0}
+.err{color:var(--bad);font-size:15px;margin:-4px 0 12px}
+#qr canvas{display:block;margin:0 auto 12px;border-radius:12px;image-rendering:pixelated;width:232px;height:232px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{padding-right:12px;white-space:nowrap}
+@media(max-height:640px){canvas.owl{max-height:30vh}}
+@media(max-height:500px) and (min-width:640px){.wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}.stage{margin:0;height:calc(100vh - 66px);display:grid;align-items:center}canvas.owl{max-height:calc(100vh - 90px)}main{grid-column:2;padding-top:12px}nav div{max-width:none}}
+</style>
+</head>
+<body>
+<!--DEMO-->
+<div class="wrap">
+ <div class="stage">
+  <div class="bar"><span id="link" role="status">Connecting</span><button id="power" aria-pressed="false" aria-label="Lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg></button></div>
+  <canvas class="owl" id="owl" width="663" height="438" role="img" aria-label="Preview of the lamp and its light on the wall. Tap the light or an eye to pick its color."></canvas>
+ </div>
+
+ <main id="tab-perform" role="tabpanel">
+  <div class="big"><label for="master">Brightness <output></output></label><input type="range" id="master" min="5" max="100"></div>
+  <section class="tip" id="addTip" hidden>
+   <div class="home"><img class="ico" src="/icon.png" alt=""><div><h2>Keep the owl one tap away</h2><p>Put it on your home screen. No app store.</p></div></div>
+   <ol id="addSteps"></ol>
+   <button class="wide" id="addDone">Got it</button>
+  </section>
+  <h2>Scenes</h2>
+  <div class="grid2" id="scenes"></div>
+  <h2>Moves</h2>
+  <div class="grid4"><button data-do="flap">Flap</button><button data-do="blink">Blink</button><button data-do="wink">Wink</button><button data-do="startle">Startle</button></div>
+  <div class="row" style="margin-top:14px"><span id="showL">Change scenes by itself</span><button class="switch" role="switch" id="show" aria-labelledby="showL"></button></div>
+  <div class="slider" id="showBox"><label for="showSec">Every <output></output></label><input type="range" id="showSec" min="5" max="120" step="5"></div>
+ </main>
+
+ <main id="tab-design" role="tabpanel" hidden>
+  <h2 style="margin-top:14px">Color</h2>
+  <div class="pick" id="side"><button data-s="b">Wings</button><button data-s="0">Left</button><button data-s="1">Right</button><button data-s="e">Eyes</button></div>
+  <p id="rainbowNote" hidden>Rainbow makes its own wing colors. Pick another movement to use yours.</p>
+  <div class="sw" id="sw"></div>
+  <div class="slider"><label for="hue">Hue <output></output></label><input type="range" id="hue" min="0" max="359" style="--track:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)"></div>
+  <div class="slider"><label for="white">White <output></output></label><input type="range" id="white" min="0" max="100"></div>
+  <div class="slider"><label for="light">Color brightness <output></output></label><input type="range" id="light" min="0" max="100"></div>
+  <h2>Movement</h2>
+  <div class="grid4" id="fx"></div>
+  <div style="height:16px"></div>
+  <div class="slider" id="speedBox"><label for="speed">Speed <output></output></label><input type="range" id="speed" min="0" max="100"></div>
+  <div class="slider" id="depthBox"><label for="depth">Contrast <output></output></label><input type="range" id="depth" min="0" max="100"></div>
+  <details id="single"><summary>Color single lights</summary><div>
+   <p>Each wing has 7 lights. 1 raises the wing, 7 lays it flat. Pick one, then choose its color above.</p>
+   <div class="pick" id="pair"></div>
+   <div class="field"><label for="hex">Color code</label><input type="text" id="hex" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+  </div></details>
+  <details><summary>Balance and blinking</summary><div>
+   <div class="slider"><label for="eb">Eyes <output></output></label><input type="range" id="eb" min="0" max="100"></div>
+   <div class="slider"><label for="lb">Left wing <output></output></label><input type="range" id="lb" min="0" max="100"></div>
+   <div class="slider"><label for="rb">Right wing <output></output></label><input type="range" id="rb" min="0" max="100"></div>
+   <div class="row"><span id="blinkL">Blink by itself</span><button class="switch" role="switch" id="blink" aria-labelledby="blinkL"></button></div>
+   <div class="slider" id="blinkBox"><label for="blinkSec">About every <output></output></label><input type="range" id="blinkSec" min="3" max="60"></div>
+  </div></details>
+ </main>
+
+ <main id="tab-setup" role="tabpanel" hidden>
+  <h2 style="margin-top:14px">Wi-Fi</h2>
+  <section class="tip" style="margin-top:0">
+   <p id="netText"></p>
+   <button class="wide" id="netBtn"></button>
+  </section>
+  <h2>Open it on another phone</h2>
+  <p id="shareText"></p>
+  <div id="qr" hidden><canvas width="1" height="1" aria-label="QR code"></canvas></div>
+  <button id="qrBtn" class="wide">Show the code</button>
+  <button id="addBtn" class="wide" style="margin-top:8px">Put the owl on the home screen</button>
+  <h2>More</h2>
+  <details><summary>Without a phone</summary><div>
+   <p>Switch the power on, then within 3 seconds off and on again: next scene. Each quick repeat moves on.</p>
+   <p>Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.</p>
+   <table><tr><td>Button, 1 press</td><td>Next scene</td></tr><tr><td>2 presses</td><td>Wing flap</td></tr><tr><td>3 presses</td><td>Lights on or off</td></tr><tr><td>Hold</td><td>Brighter or dimmer</td></tr><tr><td>8 presses</td><td>Reset all Wi-Fi settings</td></tr></table>
+  </div></details>
+  <details><summary>The owl's own Wi-Fi</summary><div>
+   <p>Used for the first start, and when the home Wi-Fi is not there.</p>
+   <p>If you change the name or password, the code on the back of the lamp stops working. 8 presses on the board's BOOT button, behind the back panel, bring the old ones back.</p>
+   <p id="passNote" hidden><b>It still has its starting password.</b> Anyone who guesses it can control the lamp.</p>
+   <div class="field"><label for="ssid">Name</label><input type="text" id="ssid" maxlength="31" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+   <div class="field"><label for="pass">New password, at least 8 characters</label><input type="text" id="pass" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+   <button id="wifiSave" class="wide">Save and restart</button>
+  </div></details>
+  <details><summary>First scenes</summary><div>
+   <p>Brings back the 8 scenes of a new owl. Wi-Fi and other settings stay.</p>
+   <button id="firstBtn" class="wide">Bring back the 8 first scenes</button>
+   <div id="firstAsk" hidden><p role="alert"><b>All 8 scenes will be replaced, also the ones you made.</b> You cannot undo this.</p>
+    <button id="firstYes" class="main wide">Yes, replace all 8</button><button id="firstNo" class="text wide">Cancel</button></div>
+  </div></details>
+  <details><summary>Power limit</summary><div>
+   <p>Only for weak USB adapters. If the owl flickers or restarts, choose a lower limit.</p>
+   <p>Now: <span id="ma">0</span> mA.</p>
+   <div class="field"><label for="limit">Limit</label><select id="limit"><option value="500">500 mA</option><option value="1000">1000 mA</option><option value="1500">1500 mA</option><option value="2000">2000 mA</option><option value="0">No limit</option></select></div>
+  </div></details>
+  <details><summary>Check the LEDs</summary><div>
+   <p>Lights one pair at a time in white. Pair 1 should raise the wing, pair 7 should lay it flat, on the same side as in the preview. If not, use the switches below.</p>
+   <div class="row"><button id="tPrev" aria-label="Previous pair">Back</button><span id="tNow">Off</span><button id="tNext" aria-label="Next pair">Next</button></div>
+   <button id="tStop" class="wide" style="margin-top:8px" hidden>Stop the check</button>
+   <div class="row" style="margin-top:8px"><span id="swL">Swap left and right</span><button class="switch" role="switch" id="swapLR" aria-labelledby="swL"></button></div>
+   <div class="row"><span id="suL">Swap up and down</span><button class="switch" role="switch" id="swapUD" aria-labelledby="suL"></button></div>
+  </div></details>
+ </main>
+</div>
+
+<div id="keep" hidden><span>Look changed</span><button class="main" id="keepBtn">Save as scene</button></div>
+<div class="sheet" id="saveSheet" role="dialog" aria-modal="true" aria-labelledby="saveT" hidden><div>
+ <h1 id="saveT">Save this look</h1>
+ <div class="field"><label for="name">Name</label><input type="text" id="name" maxlength="16" autocomplete="off"></div>
+ <div class="field"><label for="slot">In place of</label><select id="slot" aria-describedby="slotNote"></select></div>
+ <p id="slotNote" role="status"></p>
+ <button class="main wide" id="save">Save scene</button>
+ <button class="text wide" id="saveNo">Cancel</button>
+</div></div>
+<div class="sheet" id="wifiSheet" role="dialog" aria-modal="true" aria-label="Connect to Wi-Fi" hidden><div>
+ <canvas class="mini" id="mini" width="663" height="300" aria-hidden="true"></canvas>
+ <div id="step"></div>
+</div></div>
+<div id="msg" role="status" hidden></div>
+<nav><div role="tablist"><button role="tab" data-tab="perform">Scenes</button><button role="tab" data-tab="design">Colors</button><button role="tab" data-tab="setup">Settings</button></div></nav>
+
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)},all=function(q){return Array.prototype.slice.call(document.querySelectorAll(q))};
+var FX=["Steady","Rainbow","Flying","Glide","Breathe","Embers","Twinkle","Aurora"];
+var st=null,wing=[[],[]],eye=[],sel={s:"b",p:-1},tab="perform",test=-1,hold=0,touched=false;
+
+// ---- effects: same math as effects.h ----
+var PI=Math.PI;
+function smooth(x){return x*x*(3-2*x)}
+function cyc(t,p){return (t%p)/p}
+function hash(a,b){var h=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))&65535)/65535}
+function noise(t,p,s){var i=Math.floor(t/p),f=smooth((t%p)/p);return hash(i,s)*(1-f)+hash(i+1,s)*f}
+function scaled(c,k){k=Math.max(0,Math.min(1,k));return [c[0]*k,c[1]*k,c[2]*k]}
+function mix(a,b,k){k=Math.max(0,Math.min(1,k));return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+function hsv(h,s,v){h=(h-Math.floor(h))*6;var c=v*s,x=c*(1-Math.abs(h%2-1)),m=v-c,r=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return r.map(function(q){return (q+m)*255})}
+function toHsv(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,x=Math.max(r,g,b),k=x-Math.min(r,g,b),h=0;if(k>=.001)h=x===r?(g-b)/k:x===g?2+(b-r)/k:4+(r-g)/k;return [((h/6)%1+1)%1,x?k/x:0,x]}
+function hueShift(c,d){var q=toHsv(c);return q[1]*q[2]<.001?c:hsv(q[0]+d,q[1],q[2])}
+function spot(p,q){var d=Math.abs(p-q);return d<2?Math.pow(1-d/2,1.5):0}
+function flapPos(x){return x<.4?3-3*Math.cos(2*PI*x/.8):3+3*Math.cos(2*PI*(x-.4)/1.2)}
+function glidePos(t){var u=t%8000,q=2.5+2.4*(noise(t,2600,5)-.5);if(u<1900)q+=3.2*Math.sin(2*PI*u/950);return Math.max(0,Math.min(6,q))}
+function lvl(p){return p*p/1e4}
+function masterLvl(p){return .02+.98*lvl(p)}
+function fxPixel(k,c,w,p,t){
+ var lv=1,d=k.depth/100,seed=w*7+p+1,s;
+ switch(k.fx){
+ case 1:return hsv(cyc(t,4000)+(6-p)/7,1,1);
+ case 2:lv=spot(p,flapPos(cyc(t,960)));break;
+ case 3:lv=spot(p,glidePos(t));break;
+ case 4:s=Math.sin(PI*cyc(t,4000));lv=s*s;break;
+ case 5:lv=.25+.75*noise(t,170,seed)*(.6+.4*noise(t,900,seed+50));lv=1-d*(1-lv);return [c[0]*lv,c[1]*lv*lv,c[2]*lv*lv];
+ case 6:var tt=t+seed*397;s=hash(Math.floor(tt/900),seed)<.4?Math.sin(PI*cyc(tt,900)):0;return mix(scaled(c,1-.85*d),[255,255,255],s*s*.8);
+ case 7:c=hueShift(c,(noise(t+p*500,1900,11+w)-.5)*.3);lv=.15+.85*noise(t+p*350,1300,23+w);break;
+ default:return c}
+ return scaled(c,1-d*(1-lv))}
+function lid(a){return a<120?1-smooth(a/120):a<170?0:a<300?smooth((a-170)/130):1}
+
+// ---- the lamp on the wall: 1 canvas pixel = 1.25 mm ----
+// MAPS: light on the wall from each of the 7 lights, traced through the 3D model. EYES: outline of each eye. OWL: the model from the front.
+// Both are calculated from the 3D model of the owl, not measured on a real lamp.
+var MW=@W@,MH=@H@,MAPS="data:image/webp;base64,@MAPS@",OWL="data:image/webp;base64,@OWL@";
+var cv=$("owl"),cx=cv.getContext("2d"),small=document.createElement("canvas"),sc,pic,cell=[],amt=[],owl=new Image(),ready=false,acc=new Float32Array(MW*MH*3);
+small.width=MW;small.height=MH;sc=small.getContext("2d");pic=sc.createImageData(MW,MH);
+(function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=MW;c.height=MH*7;var g=c.getContext("2d");g.drawImage(im,0,0);var d=g.getImageData(0,0,MW,MH*7).data;
+ for(var p=0;p<7;p++){var ix=[],am=[];for(var i=0;i<MW*MH;i++){var v=d[(p*MW*MH+i)*4];if(v>9){ix.push(i);am.push(v*v/65025*Math.min(1,(v-9)/16))}}cell[p]=new Int32Array(ix);amt[p]=new Float32Array(am)}ready=true;if(st)show()};im.src=MAPS;owl.onload=function(){picKey=[];if(st)show()};owl.src=OWL})();
+var LUT=new Uint8Array(16385);for(var q=0;q<=16384;q++)LUT[q]=Math.round(255*Math.pow(1-Math.exp(-q/4096*1.6),1/2.2)); // fine steps, or faint colors change their hue
+function wall(L){ // L: 14 lights, left 1..7 then right 1..7; the right wing is the left one mirrored
+ acc.fill(0);var k,i,j,n,r,g,b;
+ for(k=0;k<14;k++){var c=L[k],p=k%7,ix=cell[p],am=amt[p];r=c[0];g=c[1];b=c[2];if(r+g+b<.5)continue;n=ix.length;
+  if(k<7)for(i=0;i<n;i++){j=ix[i]*3;acc[j]+=am[i]*r;acc[j+1]+=am[i]*g;acc[j+2]+=am[i]*b}
+  else for(i=0;i<n;i++){var y=Math.floor(ix[i]/MW);j=(2*y*MW+MW-1-ix[i])*3;acc[j]+=am[i]*r;acc[j+1]+=am[i]*g;acc[j+2]+=am[i]*b}}
+ var o=pic.data;for(i=0,j=0;i<acc.length;i+=3,j+=4){o[j]=LUT[Math.min(16384,acc[i]*64|0)];o[j+1]=LUT[Math.min(16384,acc[i+1]*64|0)];o[j+2]=LUT[Math.min(16384,acc[i+2]*64|0)];o[j+3]=255}
+ sc.putImageData(pic,0,0)}
+var BOX=@BOX@,EYES=@EYES@,EYE=EYES.map(function(e){var x=0,y=0;e.forEach(function(q){x+=q[0]/e.length;y+=q[1]/e.length});return [x,y]});
+function lamp(L,E,cx){
+ wall(L);cx.imageSmoothingEnabled=true;cx.globalCompositeOperation="source-over";cx.drawImage(small,0,0,663,438);
+ if(owl.complete&&owl.naturalWidth)cx.drawImage(owl,BOX[0],BOX[1],BOX[2],BOX[3]);
+ for(var e=0;e<2;e++){var c=E[e],m=Math.max(c[0],c[1],c[2]),X=EYE[e][0],Y=EYE[e][1];if(m<1)continue;
+  var a=Math.min(1,Math.pow(m/255,.4)),f=c.map(function(v){return Math.round(v/m*255)}),g=cx.createRadialGradient(X,Y,1,X,Y,20);
+  cx.fillStyle="rgba("+f+","+a+")";cx.beginPath();EYES[e].forEach(function(q){cx.lineTo(q[0],q[1])});cx.closePath();cx.fill();
+  cx.globalCompositeOperation="lighter";g.addColorStop(0,"rgba("+f+","+a*.5+")");g.addColorStop(1,"rgba("+f+",0)");cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,20,0,7);cx.fill();cx.globalCompositeOperation="source-over"}}
+cv.onclick=function(ev){if(!st||!ready)return;var b=cv.getBoundingClientRect(),k=Math.min(b.width/663,b.height/438),x=(ev.clientX-b.left-(b.width-663*k)/2)/k,y=(ev.clientY-b.top-(b.height-438*k)/2)/k;
+ for(var e=0;e<2;e++)if(Math.abs(x-EYE[e][0])<16&&Math.abs(y-EYE[e][1])<18){go("design");return pick("e",e)}
+ var w=x<331.5?0:1,best=0,bp=-1,mx=Math.floor((w?663-x:x)/3),my=Math.floor(y/3);
+ for(var p=0;p<7;p++){var sum=0;for(var i=0;i<cell[p].length;i++){var q=cell[p][i],X=q%MW,Y=(q-X)/MW;if(Math.abs(X-mx)<=2&&Math.abs(Y-my)<=2)sum+=amt[p][i]}if(sum>best){best=sum;bp=p}}
+ if(bp>=0){go("design");pick(String(w),bp)}};
+var T=0,last=0,blinkAt=[-1e9,-1e9],flapAt=-1e9,flapMix=0,shockAt=-1e9,showAt=-1e9,nextB=0;
+function draw(now){
+ requestAnimationFrame(draw);
+ if(!st||!ready||now-last<30)return;var dt=Math.min(100,now-last);last=now;
+ T+=dt*.25*Math.pow(16,st.speed/100);
+ flapMix=Math.max(0,Math.min(1,flapMix+(now-flapAt<1800?dt:-dt)/150));
+ if(st.blink&&now>nextB){if(nextB)blinkAt=[now,now];nextB=now+st.blinkSec*(600+Math.random()*900)}
+ var M=masterLvl(st.master),ft=(now-flapAt)/650,sx=(now-shockAt)/900,sh=sx<1?1-smooth(sx):0,t=Math.floor(T),L=[],E=[],only=now-showAt<900&&tab==="design"?targets():null;
+ for(var w=0;w<2;w++)for(var p=0;p<7;p++){
+  var c=[0,0,0];
+  if(test>=0)c=w===Math.floor(test/7)&&p===test%7?[200,200,200]:c;
+  else if(only){if(only.some(function(q){return q[0]===w&&q[1]===p})){c=wing[w][p];if(c[0]+c[1]+c[2]<30)c=[60,60,60]}}
+  else if(st.on){c=fxPixel(st,wing[w][p],w,p,t);
+   if(flapMix)c=mix(c,scaled(st.fx===1?c:wing[w][p],spot(p,flapPos(ft-Math.floor(ft)))),smooth(flapMix));
+   if(sh)c=mix(c,[255,255,255],sh*.85);
+   c=scaled(c,lvl(w?st.rb:st.lb)*M)}
+  L.push(c)}
+ for(var e=0;e<2;e++){var o=lid(now-blinkAt[e]),br=lvl(st.eb);if(sh){br+=(1-br)*sh;o=1}
+  E.push(only?(only.some(function(q){return q[0]==="e"&&q[1]===e})?eye[e]:[0,0,0]):st.on&&test<0?scaled(eye[e],br*M*o):[0,0,0])}
+ lamp(L,E,cx);
+ if(!$("wifiSheet").hidden){var m=$("mini").getContext("2d");m.fillStyle="#030304";m.fillRect(0,0,663,300);m.drawImage(cv,0,95,663,300,0,0,663,300)}}
+
+// ---- a small picture of each scene ----
+var pics=[],picKey=[];
+function thumb(i,s){var k=s.fx+s.c+ready;if(!ready||picKey[i]===k)return;picKey[i]=k;
+ var c=s.c.match(/.{6}/g).map(rgb),L=[],at=s.fx===2?1.2:s.fx===3?3:-1;
+ for(var w=0;w<2;w++)for(var p=0;p<7;p++){var q=p<3?mix(c[0],c[1],p/3):mix(c[1],c[2],(p-3)/3);
+  if(s.fx===1)q=hsv((6-p)/7,1,1);if(at>=0)q=scaled(q,spot(p,at)*2);else q=scaled(q,.8);
+  if(s.fx===6)q=hash(p,w+9)<.35?mix(q,[255,255,255],.7):scaled(q,.6);if(s.fx===5)q=scaled(q,.35+.65*hash(p,w+3));if(s.fx===7)q=hueShift(q,(hash(p,w+4)-.5)*.3);L.push(q)}
+ var g=pics[i].getContext("2d");g.save();g.setTransform(.6,0,0,.6,-22,-34);lamp(L,[c[3],c[3]],g);g.restore()}
+// the page takes the color of the light that is on
+function glow(){var c=st.on?(st.fx===1?[255,181,46]:mix(wing[0][1],wing[0][5],.5)):[179,172,184],q=toHsv(c);if(q[2]<.1)q=[.1,.8,1];
+ c=hsv(q[0],Math.min(q[1],.72),1);while(.3*c[0]+.59*c[1]+.11*c[2]<150)c=mix(c,[255,255,255],.12);
+ document.documentElement.style.setProperty("--glow","rgb("+c.map(Math.round)+")")}
+
+// ---- talking to the owl ----
+var queue={},busy=false,misses=0;
+function call(path,data){
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},4000);
+ var o={method:data?"POST":"GET",cache:"no-store"};if(ctl)o.signal=ctl.signal;
+ if(data){o.body=Object.keys(data).map(function(k){return k+"="+encodeURIComponent(data[k])}).join("&");o.headers={"Content-Type":"application/x-www-form-urlencoded"}}
+ return fetch(path,o).then(function(r){clearTimeout(tm);online(true);if(!r.ok)return r.text().then(function(m){var e=new Error(m);e.told=true;throw e});return r},function(e){clearTimeout(tm);online(false);throw e})}
+function online(ok){misses=ok?0:misses+1;$("link").textContent=ok?"Connected":misses>1?"No connection. Check the Wi-Fi.":$("link").textContent;$("link").className=!ok&&misses>1?"lost":""}
+function pump(){if(busy||!Object.keys(queue).length)return;busy=true;var q=queue;queue={};
+ call("/api/set",q).then(function(r){return r.json()}).then(function(j){if(!Object.keys(queue).length&&Date.now()>hold)take(j)}).catch(function(e){if(e.told)say(e.message);else{for(var k in q)if(!(k in queue))queue[k]=q[k]}}).then(function(){busy=false;setTimeout(pump,misses?1000:60)})}
+function set(k,v){hold=Date.now()+700;queue[k]=v;pump()}
+function post(path,d){return call(path,d).then(function(r){return r.json()}).then(take)}
+function oops(e){say(e.told?e.message:"No answer from the lamp. Try again.")}
+function poll(){if(document.hidden||busy||Date.now()<hold)return;call("/api/state").then(function(r){return r.json()}).then(function(j){if(!busy&&Date.now()>hold)take(j)}).catch(function(){})}
+var msgT;function say(t){$("msg").textContent=t;$("msg").hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){$("msg").hidden=true},3500)}
+
+// ---- showing the state ----
+function rgb(h){return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+function hex(c){return c.map(function(v){return ("0"+Math.round(v).toString(16)).slice(-2)}).join("").toUpperCase()}
+function take(j){
+ var old=st;st=j;
+ for(var i=0;i<14;i++)wing[Math.floor(i/7)][i%7]=rgb(j.colors.substr(i*6,6));
+ eye=[rgb(j.colors.substr(84,6)),rgb(j.colors.substr(90,6))];
+ if(!old||old.rev!==j.rev)show();
+ $("ma").textContent=j.ma}
+var UNIT={master:"%",speed:"",depth:"%",eb:"%",lb:"%",rb:"%",blinkSec:" s",showSec:" s"};
+function slide(id,v,txt){var e=$(id);if(document.activeElement!==e||Date.now()>hold)e.value=v;[e,e.previousElementSibling].forEach(function(x){x.style.setProperty("--v",100*(e.value-e.min)/(e.max-e.min)+"%")});e.parentNode.querySelector("output").textContent=txt===undefined?e.value+(UNIT[id]||""):txt}
+function speedText(v){var r=.25*Math.pow(16,v/100);return (r<1?r.toFixed(2):r.toFixed(1))+"x"}
+function show(){
+ glow();$("power").setAttribute("aria-pressed",!!st.on);$("power").setAttribute("aria-label",st.on?"Lights are on":"Lights are off");
+ ["master","depth","eb","lb","rb","blinkSec","showSec"].forEach(function(k){slide(k,st[k])});slide("speed",st.speed,speedText(st.speed));
+ $("blink").setAttribute("aria-checked",!!st.blink);$("show").setAttribute("aria-checked",!!st.show);
+ $("showBox").hidden=!st.show;$("blinkBox").hidden=!st.blink;$("speedBox").hidden=!st.fx;$("depthBox").hidden=st.fx<2;$("rainbowNote").hidden=st.fx!==1;
+ $("passNote").hidden=!st.defPass;$("swapLR").setAttribute("aria-checked",!!(st.layout&1));$("swapUD").setAttribute("aria-checked",!!(st.layout&2));$("limit").value=st.limit;if($("limit").selectedIndex<0){$("limit").add(new Option(st.limit+" mA",st.limit));$("limit").value=st.limit}
+ all("#fx button").forEach(function(b,i){b.setAttribute("aria-pressed",i===st.fx)});
+ st.scenes.forEach(function(s,i){var b=$("scenes").children[i];b.lastChild.textContent=s.name;thumb(i,s);b.setAttribute("aria-pressed",i===st.scene&&!touched);
+  var o=$("slot").options[i];if(o.textContent!==i+1+". "+s.name)o.textContent=i+1+". "+s.name});slotNote();
+ $("keep").hidden=!touched||tab!=="design";network();
+ picked()}
+
+// ---- choosing and colouring ----
+function targets(){var o=[];if(sel.s==="e"){[0,1].forEach(function(e){if(sel.p<0||sel.p===e)o.push(["e",e])})}
+ else [0,1].forEach(function(w){if(sel.s==="b"||+sel.s===w)for(var p=0;p<7;p++)if(sel.p<0||sel.p===p)o.push([w,p])});return o}
+function get(t){return t[0]==="e"?eye[t[1]]:wing[t[0]][t[1]]}
+function pick(s,p){if((s==="e")!==(sel.s==="e")&&p===undefined)p=-1;sel={s:s,p:p===undefined?sel.p:p};showAt=performance.now();picked()}
+function picked(){
+ var ts=targets(),n=sel.s==="e"?["Both","Left","Right"]:["All","1","2","3","4","5","6","7"],box=$("pair");
+ if(box.children.length!==n.length){box.innerHTML="";n.forEach(function(x,i){var b=document.createElement("button");b.textContent=x;b.onclick=function(){pick(sel.s,i-1)};box.appendChild(b)})}
+ Array.prototype.forEach.call(box.children,function(b,i){b.setAttribute("aria-pressed",i-1===sel.p);if(sel.s!=="e")b.setAttribute("aria-label",i?"Light "+i+(i===1?", wing raised":i===7?", wing flat":""):"All lights")});
+ all("#side button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===sel.s)});
+ if(eye.length&&!drag)knobs(get(ts[0]))}
+var drag=false,H=0;
+function knobs(c){var q=toHsv(c);if(q[1]*q[2]>.01)H=q[0];slide("hue",Math.round(H*359),"");slide("white",Math.round((1-q[1])*100),Math.round((1-q[1])*100)+"%");slide("light",Math.round(q[2]*100),Math.round(q[2]*100)+"%");
+ $("white").style.setProperty("--track","linear-gradient(90deg,#"+hex(hsv(H,1,1))+",#fff)");$("light").style.setProperty("--track","linear-gradient(90deg,#000,#"+hex(hsv(H,q[1],1))+")");
+ if($("hex")!==document.activeElement)$("hex").value="#"+hex(c)}
+function edited(){touched=true;$("keep").hidden=tab!=="design"}
+function color(c){if(!st)return;edited();targets().forEach(function(t){if(t[0]==="e")eye[t[1]]=c.slice();else wing[t[0]][t[1]]=c.slice()});
+ set("colors",wing[0].concat(wing[1],eye).map(hex).join(""))}
+["hue","white","light"].forEach(function(id){$(id).oninput=function(){drag=true;H=$("hue").value/359;var s=1-$("white").value/100;if(id==="hue"&&s<.05){s=1;$("white").value=0}
+ var v=$("light").value/100;if(id!=="light"&&v<.05){v=1;$("light").value=100}
+ var c=hsv(H,s,v);color(c);$("hex").value="#"+hex(c);$("white").parentNode.querySelector("output").textContent=$("white").value+"%";$("light").parentNode.querySelector("output").textContent=$("light").value+"%";
+ $("white").style.setProperty("--track","linear-gradient(90deg,#"+hex(hsv(H,1,1))+",#fff)");$("light").style.setProperty("--track","linear-gradient(90deg,#000,#"+hex(hsv(H,s,1))+")")};
+ $(id).onchange=function(){drag=false}});
+$("hex").onchange=function(){var m=/^#?([0-9a-f]{6})$/i.exec(this.value.trim());if(!m)return say("Use six digits, like #FFB52E");color(rgb(m[1]));this.blur();knobs(rgb(m[1]))};
+
+["#FF2A00:Red","#FF7000:Orange","#FFB400:Amber","#FFE678:Warm white","#64FF14:Green","#00FF8C:Mint","#00D2FF:Ice blue","#0050FF:Blue","#7828FF:Violet","#FF28C8:Pink","#FFFFFF:White","#000000:Dark"].forEach(function(x){
+ var a=x.split(":"),b=document.createElement("button");b.style.background=a[0];b.setAttribute("aria-label",a[1]);b.title=a[1];b.onclick=function(){var c=rgb(a[0].slice(1));color(c);knobs(c)};$("sw").appendChild(b)});
+FX.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;b.onclick=function(){if(!st)return;st.fx=i;edited();show();set("fx",i)};$("fx").appendChild(b)});
+for(var i=0;i<8;i++)(function(i){var b=document.createElement("button");b.className="scene";pics[i]=document.createElement("canvas");pics[i].width=332;pics[i].height=210;b.appendChild(pics[i]);b.appendChild(document.createElement("span"));b.onclick=function(){touched=false;post("/api/scene",{load:i}).then(function(){$("slot").value=i;$("name").value=st.scenes[i].name}).catch(oops)};$("scenes").appendChild(b);$("slot").add(new Option(i+1,i))})(i);
+Object.keys(UNIT).forEach(function(k){$(k).oninput=function(){if(!st)return;st[k]=+this.value;if(k!=="master"&&k!=="showSec")edited();slide(k,st[k],k==="speed"?speedText(st[k]):undefined);set(k,st[k])}});
+["blink","show"].forEach(function(k){$(k).onclick=function(){if(!st)return;st[k]=st[k]?0:1;show();set(k,st[k])}});
+$("power").onclick=function(){if(!st)return;st.on=st.on?0:1;show();set("on",st.on)};
+$("swapLR").onclick=function(){if(st){st.layout^=1;show();set("layout",st.layout)}};$("swapUD").onclick=function(){if(st){st.layout^=2;show();set("layout",st.layout)}};
+$("limit").onchange=function(){set("limit",this.value)};
+all("#side button").forEach(function(b){b.onclick=function(){pick(b.dataset.s)}});
+all("[data-do]").forEach(function(b){b.onclick=function(){var a=b.dataset.do,n=performance.now();if(a==="blink")blinkAt=[n,n];if(a==="wink")blinkAt[0]=n;if(a==="flap")flapAt=flapMix?n-(n-flapAt)%650:n;if(a==="startle")shockAt=n;post("/api/do",{a:a}).catch(oops)}});
+function slotNote(){$("slotNote").textContent=st.scenes[$("slot").value].name+" will be replaced."}
+$("slot").onchange=slotNote;
+$("keepBtn").onclick=function(){$("slot").value=st.scene;slotNote();$("name").value=st.scenes[st.scene].name;$("saveSheet").hidden=false;$("name").focus()};
+$("saveNo").onclick=function(){$("saveSheet").hidden=true};
+$("save").onclick=function(){if(!st)return;var i=$("slot").value,n=$("name").value.replace(/[^\x20-\x7e]/g,"").trim();if(!n)return say("Give the scene a name in Latin letters");post("/api/scene",{save:i,name:n}).then(function(){touched=false;$("saveSheet").hidden=true;show();say("Saved as "+n)}).catch(oops)};
+function askFirst(on){$("firstAsk").hidden=!on;$("firstBtn").hidden=on}
+$("firstBtn").onclick=function(){askFirst(true)};$("firstNo").onclick=function(){askFirst(false)};
+$("firstYes").onclick=function(){post("/api/scene",{first:1}).then(function(){touched=false;askFirst(false);show();say("The 8 first scenes are back")}).catch(oops)};
+
+// ---- Wi-Fi and QR ----
+function wifi(){return call("/api/wifi").then(function(r){return r.json()})}
+$("wifiSave").onclick=function(){var n=$("ssid").value.trim(),p=$("pass").value;if(p.length<8)return say("The password needs at least 8 characters");
+ call("/api/wifi",{ssid:n,pass:p}).then(function(){$("pass").value="";say(st&&st.home?"Saved. The owl restarts and comes back in a moment.":"Saved. Now join "+n+" with the new password.")}).catch(oops)};
+$("qrBtn").onclick=function(){var b=this,box=$("qr"),put=function(t){drawQr(box.firstElementChild,qr(t));box.hidden=false;b.textContent="Hide the code"};
+ if(!box.hidden){box.hidden=true;b.textContent="Show the code";return}
+ if(st.home)return put("http://"+st.host+".local/");
+ wifi().then(function(w){var e=function(s){return s.replace(/([\\;,:"])/g,"\\$1")};put("WIFI:T:WPA;S:"+e(w.ssid)+";P:"+e(w.pass)+";;")}).catch(oops)};
+// QR code, byte mode, error level M, versions 1..10
+function qr(text){
+ var data=unescape(encodeURIComponent(text)).split("").map(function(c){return c.charCodeAt(0)});
+ var EC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5],v,raw,cap;
+ for(v=1;v<=10;v++){raw=(16*v+128)*v+64;if(v>1){var na=Math.floor(v/7)+2;raw-=(25*na-10)*na-55;if(v>6)raw-=36}cap=(raw>>3)-EC[v]*NB[v];if(4+(v<10?8:16)+data.length*8<=cap*8)break}
+ var bits=[],add=function(x,n){for(var i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+ add(4,4);add(data.length,v<10?8:16);data.forEach(function(b){add(b,8)});
+ add(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+ var cw=[];for(var i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(""),2));for(var pad=236;cw.length<cap;pad^=253)cw.push(pad);
+ function mul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*285);z^=(y>>>i&1)*x}return z}
+ var n=EC[v],gen=[],root=1,j;for(i=0;i<n-1;i++)gen.push(0);gen.push(1);
+ for(i=0;i<n;i++){for(j=0;j<n;j++){gen[j]=mul(gen[j],root);if(j+1<n)gen[j]^=gen[j+1]}root=mul(root,2)}
+ var tot=raw>>3,nb=NB[v],shorts=nb-tot%nb,sl=Math.floor(tot/nb),D=[],E=[],k=0;
+ for(i=0;i<nb;i++){var d=cw.slice(k,k+sl-n+(i<shorts?0:1));k+=d.length;var r=gen.map(function(){return 0});d.forEach(function(b){var f=b^r.shift();r.push(0);gen.forEach(function(g,q){r[q]^=mul(g,f)})});D.push(d);E.push(r)}
+ var out=[];for(i=0;i<=sl-n;i++)D.forEach(function(d){if(i<d.length)out.push(d[i])});for(i=0;i<n;i++)E.forEach(function(r){out.push(r[i])});
+ var N=v*4+17,m=[],fn=[];for(i=0;i<N;i++){m.push(new Array(N).fill(0));fn.push(new Array(N).fill(0))}
+ function put(x,y,b){if(x>=0&&y>=0&&x<N&&y<N){m[y][x]=b?1:0;fn[y][x]=1}}
+ for(i=0;i<N;i++){put(6,i,i%2===0);put(i,6,i%2===0)}
+ [[3,3],[N-4,3],[3,N-4]].forEach(function(c){for(var y=-4;y<=4;y++)for(var x=-4;x<=4;x++){var q=Math.max(Math.abs(x),Math.abs(y));put(c[0]+x,c[1]+y,q!==2&&q!==4)}});
+ if(v>1){var A=Math.floor(v/7)+2,step=Math.floor((v*8+A*3+5)/(A*4-4))*2,ps=[6];for(i=N-7;ps.length<A;i-=step)ps.splice(1,0,i);
+  ps.forEach(function(x,a){ps.forEach(function(y,b){if(a===0&&b===0||a===0&&b===A-1||a===A-1&&b===0)return;for(var q=-2;q<=2;q++)for(var w=-2;w<=2;w++)put(x+w,y+q,Math.max(Math.abs(w),Math.abs(q))!==1)})})}
+ var MASK=0,f=MASK,rem=f;for(i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*1335);var fb=(f<<10|rem)^21522,g=function(i){return fb>>>i&1};
+ for(i=0;i<=5;i++)put(8,i,g(i));put(8,7,g(6));put(8,8,g(7));put(7,8,g(8));for(i=9;i<15;i++)put(14-i,8,g(i));
+ for(i=0;i<8;i++)put(N-1-i,8,g(i));for(i=8;i<15;i++)put(8,N-15+i,g(i));put(8,N-8,1);
+ if(v>=7){rem=v;for(i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*7973);var vb=v<<12|rem;for(i=0;i<18;i++){var a=N-11+i%3,b=Math.floor(i/3);put(a,b,vb>>>i&1);put(b,a,vb>>>i&1)}}
+ k=0;for(var R=N-1;R>=1;R-=2){if(R===6)R=5;for(var V=0;V<N;V++)for(j=0;j<2;j++){var x=R-j,y=(R+1&2)===0?N-1-V:V;if(!fn[y][x]){var bit=k<out.length*8?out[k>>3]>>>(7-(k&7))&1:0;k++;m[y][x]=bit^((x+y)%2===0?1:0)}}}
+ return m}
+function drawQr(cv,m){var N=m.length+8,z=8;cv.width=cv.height=N*z;var c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,N*z,N*z);c.fillStyle="#000";m.forEach(function(r,y){r.forEach(function(b,x){if(b)c.fillRect((x+4)*z,(y+4)*z,z,z)})})}
+
+// ---- LED check ----
+function runTest(i){test=i;$("tNow").textContent=i<0?"Off":(i<7?"Left":"Right")+" wing, pair "+(i%7+1);$("tStop").hidden=i<0;call("/api/test",i<0?{off:1}:{wing:Math.floor(i/7),pair:i%7}).catch(oops)}
+$("tNext").onclick=function(){runTest((test+1)%14)};$("tPrev").onclick=function(){runTest(test<0?13:(test+13)%14)};$("tStop").onclick=function(){runTest(-1)};
+
+// ---- tabs ----
+function go(t){if(tab==="setup"&&t!=="setup"&&test>=0)runTest(-1);if(t!==tab){window.scrollTo(0,0);askFirst(false)}tab=t;
+ ["perform","design","setup"].forEach(function(x){$("tab-"+x).hidden=x!==t});all("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t)});
+ if(t==="setup"&&!$("ssid").value)wifi().then(function(w){if(!$("ssid").value)$("ssid").value=w.ssid}).catch(function(){});if(st)show()}
+all("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+// ---- home Wi-Fi: the owl joins it once, then http://filin.local always works ----
+function esc(s){var d=document.createElement("i");d.textContent=s;return d.innerHTML}
+var netSeen="";
+function network(){var k=st.home+"|"+st.homeSsid+"|"+st.ip+"|"+st.host;if(k===netSeen)return;netSeen=k;
+ $("netText").innerHTML=st.home?"The owl is on <b>"+esc(st.homeSsid)+"</b>. Any phone on this Wi-Fi can open it at<span class=\"addr\">"+esc(st.host)+".local</span>If a phone does not find that name, use "+esc(st.ip)+".":"The owl uses its own Wi-Fi, so your phone has to leave the home Wi-Fi every time.";
+ $("netBtn").textContent=st.home?"Change Wi-Fi":"Connect to the home Wi-Fi";$("netBtn").className=st.home?"wide":"wide main";
+ $("shareText").textContent=st.home?"On the same Wi-Fi, point the phone camera at this code. The page opens.":"Point the phone camera at this code to join the owl's Wi-Fi. The page should open by itself.";
+ $("qr").hidden=true;$("qrBtn").textContent="Show the code";$("addBtn").hidden=!st.home;addTip()}
+var alone=navigator.standalone||matchMedia("(display-mode:standalone)").matches,ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),droid=/Android/.test(ua);
+function kept(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function addTip(force){
+ var i="<li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li>",a="<li>Tap the <b>three dots</b> in Chrome</li><li>Tap <b>Add to Home screen</b></li>";
+ $("addSteps").innerHTML=ios?i:droid?a:"<li>iPhone: <b>Share</b>, then <b>Add to Home Screen</b></li><li>Android: <b>three dots</b>, then <b>Add to Home screen</b></li>";
+ $("addTip").hidden=!st.home||(!force&&(alone||!!kept("filinAdd")))}
+$("addDone").onclick=function(){kept("filinAdd","1");$("addTip").hidden=true};
+$("addBtn").onclick=function(){go("perform");addTip(true)};
+function sheet(on){$("wifiSheet").hidden=!on}
+$("netBtn").onclick=function(){sheet(true);nets()};
+function step(h){$("step").innerHTML=h}
+function nets(){
+ step('<h1>Connect the owl to your home Wi-Fi</h1><p>You do this once. After that the owl opens like any web page.</p><div id="nets"><p role="status">Looking for networks...</p></div><button class="text wide" id="skip">'+(st&&st.home?"Cancel":"Use the owl's own Wi-Fi")+'</button>');
+ $("skip").onclick=function(){sheet(false);if(!st.home)post("/api/home",{own:1}).catch(oops)};var tries=0;
+ (function ask(){call("/api/scan").then(function(r){return r.json()}).then(function(j){if(!$("nets"))return;
+  if(j.busy&&tries++<15)return setTimeout(ask,800);
+  $("nets").innerHTML="";(j.list||[]).forEach(function(n){var b=document.createElement("button"),g=n.r>-60?3:n.r>-72?2:1;b.className="net";b.innerHTML="<span>"+esc(n.s)+"</span><i aria-label=\"signal "+g+" of 3\">"+[1,2,3].map(function(x){return "<b class=\""+(x<=g?"y":"")+"\" style=\"height:"+x*5+"px\"></b>"}).join("")+"</i>";b.onclick=function(){password(n.s,n.l)};$("nets").appendChild(b)});
+  var o=document.createElement("button");o.className="net";o.textContent=(j.list||[]).length?"Other network":"None found. Type the name";o.onclick=function(){password("",1)};$("nets").appendChild(o);
+  var h=document.createElement("p");h.textContent="Home not in the list? The owl only sees 2.4 GHz Wi-Fi.";$("nets").appendChild(h)}).catch(oops)})()}
+function password(name,lock,err){
+ step("<h1>"+(name?"Password for "+esc(name):"Your Wi-Fi")+'</h1><form id="wf">'+(name?"":'<div class="field"><label for="hs">Name</label><input type="text" id="hs" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false"></div>')+
+ (lock?'<div class="field"><label for="hp">Wi-Fi password</label><input type="password" id="hp" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div><p class="err" id="hErr" role="alert"></p><div class="row" style="margin:-8px 0 8px"><span id="seeL">Show the password</span><button type="button" class="switch" role="switch" id="see" aria-checked="false" aria-labelledby="seeL"></button></div>':'<p class="err" id="hErr" role="alert"></p>')+
+ '<button class="main wide">Connect</button></form><button class="text wide" id="back">Back</button>');
+ $("hErr").textContent=err||"";$("back").onclick=nets;var f=$(name?"hp":"hs");if(f)f.focus();
+ if(lock)$("see").onclick=function(){var on=$("hp").type==="password";$("hp").type=on?"text":"password";this.setAttribute("aria-checked",on)};
+ $("wf").onsubmit=function(e){e.preventDefault();var s=name||$("hs").value,p=lock?$("hp").value:"";if(!s)return $("hErr").textContent="Type the name of your Wi-Fi";if(lock&&p.length<8)return $("hErr").textContent="A Wi-Fi password has at least 8 characters";join(s,p,lock)}}
+function join(s,p,lock){
+ step("<h1>Connecting to "+esc(s)+'</h1><p role="status">Watch the owl. <b>Two slow wing beats</b> mean it is connected. <b>Red eyes</b> mean it did not work.</p><p>Your phone may lose the owl\'s Wi-Fi now. That is normal.</p><div id="lostHelp" hidden><p>Wing beats seen? Go back to your home Wi-Fi and open</p><span class="addr">'+esc(st.host)+'.local</span></div>');
+ var n=0;call("/api/home",{ssid:s,pass:p}).catch(function(){}).then(function ask(){call("/api/home").then(function(r){return r.json()}).then(function(j){
+  if(j.state==="ok")return joined(s,j.ip,j.host||st.host);if(j.state==="trying"&&n++<25)return setTimeout(ask,800);
+  password(s,lock,j.state==="pass"?"The Wi-Fi did not take this password. Check it and try again.":"The owl could not reach "+s+". Move it closer to the router, or pick another network.")})
+  .catch(function(){if($("lostHelp"))$("lostHelp").hidden=false;if(n++<25)setTimeout(ask,1500)})})}
+function joined(s,ip,host){
+ step("<h1>The owl is on "+esc(s)+"</h1><ol><li>Put your phone back on <b>"+esc(s)+'</b></li><li>Open this address in the browser</li></ol><span class="addr">'+esc(host)+'.local</span><p>If it does not open, try '+esc(ip)+'.</p><button class="main wide" id="open">Open the owl</button>');
+ $("open").onclick=function(){location.href="http://"+host+".local/"}}
+
+var asked=false,take0=take;take=function(j){take0(j);if(!asked){asked=true;if(!j.home&&!j.ownOk){sheet(true);nets()}}};
+go("perform");poll();setInterval(poll,2000);requestAnimationFrame(draw);
+</script>
+</body>
+</html>
