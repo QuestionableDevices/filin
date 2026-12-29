@@ -49,7 +49,7 @@ You print it, solder a few wires and control it from any phone. No app, no accou
 - **Each wing and the eyes** in their own color
 - **Works on your home Wi-Fi** at `filin.local`. Everybody at home can use it
 - **Without a phone:** switch it on, then quickly off and on again, and the next scene starts
-- **Private:** no camera, nothing goes to the internet. It comes without a microphone; if you add the optional one, it is off until you turn it on
+- **Private:** no camera, nothing goes to the internet. It comes without a microphone; if you add the [optional one](MIC.md), it is off until you turn it on
 - **Open:** your computer or your smart home can control it too, see the [examples](EXAMPLES.md)
 
 The page comes from the owl itself. You open it in the browser of your phone, there is nothing to install.
