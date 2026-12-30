@@ -67,10 +67,10 @@ static_assert(ALL_PINS(+) == ALL_PINS(|), "One pin is used for two things. Look 
 // ============== WI-FI ==============
 // Starting values. Change both on the page (Setup > Wi-Fi), not here:
 // what is typed there stays on the board and never reaches GitHub.
-// The QR code printed on the back panel holds these two: do not change them.
+// These two are printed on the back panel as text: do not change them.
 #define DEFAULT_SSID  "filin"
 #define DEFAULT_PASS  "filinlight"
-#define HOST_NAME     "filin"   // http://filin.local on the home Wi-Fi. Printed in the help too: do not change it
+#define HOST_NAME     "filin"   // http://filin.local, on the home Wi-Fi and on the own one. Printed in the help too: do not change it
 #define WIFI_CHANNEL  1   // of the own Wi-Fi. On the home Wi-Fi it is the router's
 
 // Some Super Mini boards have a poor antenna: the network is visible but phones
@@ -154,7 +154,7 @@ void loadHome() {
   ownOnly = prefs.getUChar("ownonly", 0);
 }
 
-void forgetWifi() {            // back to the name and password in the printed QR code
+void forgetWifi() {            // back to the name and password printed on the back panel
   for (const char *k : { "ssid", "pass", "home", "ownonly" }) prefs.remove(k);
 #if MIC
   prefs.remove("mic");         // and the microphone is off again
@@ -265,7 +265,7 @@ bool     blinking[2] = { false, false };
 uint32_t nextBlink = 0;
 uint32_t flapStart = 0, startleStart = 0;
 bool     flapping = false, startled = false;
-float    flapMix = 0;          // 0 = the scene, 1 = the flap; slides between them, so neither end jumps
+float    flapMix = 0, startleMix = 0;   // 0 = the scene, 1 = the move; slides between them, so neither end jumps
 uint32_t sceneSince = 0;
 Frame    shown, fadeFrom;      // last frame sent, and the one we are fading away from
 uint32_t fadeStart = 0;
@@ -277,7 +277,7 @@ uint32_t frameUs = 0, micUs = 0;   // the longest frame and the longest block of
 void moveMusic(uint32_t now, uint32_t dt);
 #endif
 
-const uint32_t FLAP_BEAT = 650, FLAP_BEATS = 3, FLAP_FADE = 150, STARTLE_MS = 900, FADE_MS = 500;
+const uint32_t FADE_MS = 500;
 
 void fadeFromNow() { fadeFrom = shown; fadeStart = millis(); fading = true; }
 
@@ -324,7 +324,19 @@ void updateFlap(uint32_t now, uint32_t dt) {
   flapMix = clamp01(flapMix + (in ? 1.0f : -1.0f) * dt / FLAP_FADE);
   if (!in && flapMix <= 0) flapping = false;
 }
-void doStartle() { startleStart = millis(); startled = true; }
+void doStartle() {
+  uint32_t now = millis();
+  if (!startled) startleStart = now;
+  // asked again: while it comes and holds it just goes on, on its way out it comes back from where it is
+  else if (now - startleStart >= STARTLE_HOLD) startleStart = now - (uint32_t)(startleMix * STARTLE_IN);
+  startled = true;
+}
+void updateStartle(uint32_t now, uint32_t dt) {
+  if (!startled) return;
+  bool in = now - startleStart < STARTLE_HOLD;
+  startleMix = clamp01(startleMix + (in ? (float)dt / STARTLE_IN : -(float)dt / STARTLE_OUT));
+  if (!in && startleMix <= 0) startled = false;
+}
 
 void planBlink(uint32_t now) {   // uneven gaps look alive, even ones look like a machine
   nextBlink = now + S.look.blinkSec * (uint32_t)random(600, 1500);
@@ -350,8 +362,8 @@ void addSignal(Frame &f, uint32_t now) {
   if (signalNow == SIGNAL_RED) g.eye[0] = g.eye[1] = { 200, 0, 0 };
   else if (t >= SIGNAL_DARK && t < SIGNAL_MS - SIGNAL_DARK) {
     const Fine warm = { 200, 120, 30 };
-    float pos = flapPos(cycle(t - SIGNAL_DARK, SLOW_BEAT));
-    for (int w = 0; w < 2; w++) for (int p = 0; p < PAIRS; p++) g.wing[w][p] = scaled(warm, spot(p, pos));
+    float pos = signalPos(cycle(t - SIGNAL_DARK, SLOW_BEAT));
+    for (int p = 0; p < PAIRS; p++) g.wing[0][p] = g.wing[1][p] = scaled(warm, signalSpot(p, pos));
     g.eye[0] = g.eye[1] = scaled(warm, 0.5f);
   }
   uint32_t edge = min(t, SIGNAL_MS - t);
@@ -370,22 +382,21 @@ void renderScene(Frame &f, uint32_t now) {
   const Look &k = S.look;
   float master = masterLevel(S.master);
 
-  float flapT = flapping ? (float)(now - flapStart) / FLAP_BEAT : 0;
-  float shock = 0;
-  if (startled) {
-    float x = (float)(now - startleStart) / STARTLE_MS;
-    if (x >= 1) startled = false; else shock = 1 - smooth(x);
-  }
+  float flap = smooth(flapMix), shock = smooth(startleMix), glint = startleGlint(shock);
+  uint32_t flapAge = now - flapStart, shockAge = now - startleStart;
 
   for (int w = 0; w < 2; w++) {
     float bri = level(k.wingBri[w]) * master;
+    Fine c[PAIRS];
+    Lights beat, fright;
+    effectWing(k, w, fxMs, c);
+    if (flap > 0) beat = spot(flapPos(flapAge, w), SPOT);
+    if (shock > 0) fright = spot(startlePos(shockAge, w, shock), STARTLE_SPOT);
     for (int p = 0; p < PAIRS; p++) {
-      Fine c = effectPixel(k, w, p, fxMs);
-      if (flapping) {                      // three quick beats in the scene's own colours
-        c = mix(c, scaled(k.fx == FX_RAINBOW ? c : fine(k.wing[w][p]), spot(p, flapPos(flapT - floorf(flapT)))), smooth(flapMix));
-      }
-      if (shock > 0) c = mix(c, { 255, 255, 255 }, shock * 0.85f);
-      f.wing[w][p] = scaled(c, bri);
+      Fine own = k.fx == FX_RAINBOW ? c[p] : fine(k.wing[w][p]);      // the moves are in the scene's own colours
+      if (flap > 0) c[p] = mix(c[p], scaled(own, beat.lv[p]), flap);
+      if (shock > 0) c[p] = mix(c[p], scaled(mix(own, GLINT_WING, glint), fright.lv[p]), shock);
+      f.wing[w][p] = gained(c[p], bri * wingGain(k, p));
     }
   }
   for (int e = 0; e < 2; e++) {
@@ -395,8 +406,14 @@ void renderScene(Frame &f, uint32_t now) {
       if (age >= BLINK_TOTAL) blinking[e] = false; else lid = eyelid(age);
     }
     float bri = level(k.eyeBri);
-    if (shock > 0) { bri = bri + (1 - bri) * shock; lid = 1; }
-    f.eye[e] = scaled(fine(k.eye[e]), bri * master * lid);
+    Fine c = effectEye(k, e, fxMs);
+    if (flap > 0) c = mix(c, fine(k.eye[e]), 0.4f * flap);
+    if (shock > 0) {                       // eyes wide open, also in the middle of a blink
+      c = mix(c, mix(fine(k.eye[e]), GLINT_EYE, glint * 0.6f), shock);
+      bri += (1 - bri) * shock;
+      lid += (startleLid(shockAge) - lid) * shock;
+    }
+    f.eye[e] = scaled(c, bri * master * lid);
   }
 }
 
@@ -459,11 +476,12 @@ void animate() {
   lastTick = now;
   if (dt > 100) dt = 100;
 
-  fxTime += dt * speedRate(S.look.speed);
+  fxTime += dt * effectRate(S.look);
   uint32_t whole = (uint32_t)fxTime;
   fxMs += whole;
   fxTime -= whole;
   updateFlap(now, dt);
+  updateStartle(now, dt);
 #if MIC
   moveMusic(now, dt);
   uint32_t t0 = micros();
@@ -670,15 +688,17 @@ const uint32_t START_MS = 30000;         // after power-on without the home Wi-F
 const uint32_t GONE_MS = 120000;         // home Wi-Fi lost while running: own Wi-Fi on
 const uint32_t AGAIN_MS = 120000;        // then look for home this often, only while no phone is on the own Wi-Fi
 const uint32_t LOOK_MS = 20000;          // and this long
+const uint32_t LEAVE_MS = 1000;          // the answer to the page has to be out before the home Wi-Fi is cut
 const uint32_t OWN_OFF_MS = 60000;       // after connecting the own Wi-Fi stays, so the page can show the address
 
 Net      net = NET_OWN;
 Home     trying;
 bool     ownOn = false;        // the own Wi-Fi is on
 bool     cutFirst = false;     // a try was asked for, the old link has to go
+bool     leaving = false;      // the user wants the own Wi-Fi from now on, the home Wi-Fi is forgotten at leaveAt
 bool     askedOff = false;     // home is saved but missing, and the user chose the own Wi-Fi for now
 const char *lastTry = nullptr; // "ok", "pass" or "none"
-uint32_t netSince = 0, ownAt = 0, seekAt = 0;
+uint32_t netSince = 0, ownAt = 0, seekAt = 0, leaveAt = 0;
 uint32_t joinAt = 0, joinSince = 0;
 bool     joining = false;
 uint8_t  badPass = 0;
@@ -750,18 +770,36 @@ void seekHome(uint32_t ownAfter) {   // ownAfter: ms until the own Wi-Fi comes o
   seekAt = millis();
 }
 
-void updateName() {            // the mDNS part of the core picks filin-2 by itself if filin is taken
+// The name filin.local, on the own Wi-Fi and on the home Wi-Fi. Started once, on the first of the two: from then on the
+// mDNS part of the core follows both networks by itself, also when they come and go. It picks filin-2 only if another
+// device on one of them has the name. Never start it a second time: that would ask for filin again.
+void updateName() {
+  if ((!ownOn && net != NET_HOME) || !past(nameAt)) return;
+  nameAt = millis() + 500;
   if (!named) {
     named = MDNS.begin(HOST_NAME);
     if (named) MDNS.addService("http", "tcp", 80);
   }
-  if (!past(nameAt)) return;
-  nameAt = millis() + 500;
   char now[65] = "";
   if (named && mdns_hostname_get(now) == ESP_OK && now[0] && strcmp(now, hostName)) { strcpy(hostName, now); rev++; }
 }
 
+void leaveHome() {             // from now on only the own Wi-Fi, also after a restart
+  leaving = cutFirst = askedOff = false;
+  prefs.remove("home");
+  prefs.putUChar("ownonly", 1);
+  memset(&home, 0, sizeof(home));
+  memset(&trying, 0, sizeof(trying));
+  ownOnly = true;
+  lastTry = nullptr;
+  cutHome();
+  startOwn();
+  enter(NET_OWN);
+}
+
 void updateNet() {
+  updateName();
+  if (leaving && past(leaveAt)) return leaveHome();
   if (net == NET_TRY) {
     if (cutFirst) { cutFirst = false; startOwn(); cutHome(); badPass = 0; netSince = millis(); return; }
     if (joinHome(trying)) {
@@ -796,10 +834,7 @@ void updateNet() {
     if (joinHome(home)) { askedOff = false; enter(NET_HOME); }
   } else if (net == NET_HOME) {
     if (!WiFi.isConnected()) { joining = false; lostWhy = 0; joinAt = millis(); seekHome(GONE_MS); }
-    else {
-      updateName();
-      if (ownOn && millis() - netSince > OWN_OFF_MS) stopOwn();
-    }
+    else if (ownOn && millis() - netSince > OWN_OFF_MS) stopOwn();
   }
 }
 
@@ -828,7 +863,7 @@ String stateJson() {
   o += ",\"ma\":" + String(nowMa);
 #endif
   o += ",\"dither\":" + String(dithering) + ",\"sendUs\":" + String(sendUs) + ",\"sendHz\":" + String(sendHz) + ",\"heap\":" + String(ESP.getMinFreeHeap());   // least free memory since the start
-  o += ",\"homeSsid\":" + jsonText(home.ssid) + ",\"ownOk\":" + String(ownOnly || askedOff);
+  o += ",\"homeSsid\":" + jsonText(home.ssid) + ",\"ownSsid\":" + jsonText(wifiSsid) + ",\"ownOk\":" + String(ownOnly || askedOff);
   o += ",\"home\":" + String(net == NET_HOME) + ",\"ip\":\"" + (net == NET_HOME ? WiFi.localIP() : apIP).toString() + "\",\"host\":\"" + hostName + "\"";
   o += ",\"defPass\":" + String(strcmp(wifiPass, DEFAULT_PASS) == 0 ? 1 : 0);
   o += ",\"fx\":" + String(k.fx) + ",\"speed\":" + String(k.speed) + ",\"depth\":" + String(k.depth);
@@ -997,6 +1032,11 @@ void handleHomeGet() {
 }
 
 void handleHomeSet() {
+  if (server.arg("own") == "2") {            // leave the home Wi-Fi for good and forget it
+    leaving = true;
+    leaveAt = millis() + LEAVE_MS;
+    return sendState();
+  }
   if (server.hasArg("own")) {                // stay on the own Wi-Fi
     if (home.ssid[0]) askedOff = true;       // home is only missing for now: do not ask, but go back when it returns
     else { ownOnly = true; prefs.putUChar("ownonly", 1); }
@@ -1009,6 +1049,7 @@ void handleHomeSet() {
   strlcpy(trying.ssid, n.c_str(), sizeof(trying.ssid));
   strlcpy(trying.pass, p.c_str(), sizeof(trying.pass));
   lastTry = nullptr;
+  leaving = false;                           // the last wish counts
   enter(NET_TRY);
   cutFirst = true;                           // the radio starts after this answer is out
   handleHomeGet();

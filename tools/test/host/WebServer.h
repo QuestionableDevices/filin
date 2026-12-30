@@ -31,7 +31,7 @@ struct WebServer{int fd=-1,c=-1;std::map<std::string,std::function<void()>>h;std
   else if(p=="/__mic")send(200,"application/json",String(EARS()));
   else if(p=="/__fine")send(200,"application/json",String(FINE()));
   else if(p=="/__radio"){if(hasArg("phones"))WiFi.phones=arg("phones").toInt();if(hasArg("drop"))WiFi.lost(arg("drop").toInt());   // the state of the radio, and phones on the own Wi-Fi
-   send(200,"application/json",String("{\"ap\":"+std::to_string(WiFi.ap)+",\"dns\":"+std::to_string(dnsOn())+",\"sleep\":"+std::to_string(WiFi.sleep)+",\"busy\":"+std::to_string(WiFi.busy)+",\"on\":\""+WiFi.on+"\",\"mdns\":\""+MDNS.n+"\"}"));}
+   send(200,"application/json",String("{\"ap\":"+std::to_string(WiFi.ap)+",\"dns\":"+std::to_string(dnsOn())+",\"sleep\":"+std::to_string(WiFi.sleep)+",\"busy\":"+std::to_string(WiFi.busy)+",\"on\":\""+WiFi.on+"\",\"mdns\":\""+MDNS.n+"\",\"named\":\""+MDNS.where()+"\",\"starts\":"+std::to_string(MDNS.starts)+"}"));}
   else if(p=="/__pin"){PINS[arg("p").toInt()]=arg("v").toInt();send(200,"text/plain","ok");}
   else if(p=="/__skew"){SKEW+=arg("ms").toInt();send(200,"text/plain","ok");}
   else{auto k=h.find(m+" "+p);if(k!=h.end())k->second();else nf();} close(c);} };

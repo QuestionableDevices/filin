@@ -22,20 +22,40 @@ Filin is an owl for your wall. Lights inside the body throw moving wings onto th
 
 # Part 1: Use your owl
 
-## 1. Connect it to your Wi-Fi
-You do this once. It takes about 3 minutes. You need a phone and the password of your home Wi-Fi.
+## Two ways to use the owl
+Both are fine, and all scenes, colors and settings are the same. The owl asks at the first start. You can change it later in **Settings > Wi-Fi**.
 
-![Three screens: choose the network, type the password, done](guide/first_start.png)
+| | Over your home Wi-Fi | Directly |
+|---|---|---|
+| Wi-Fi | your home Wi-Fi | the owl's own Wi-Fi, `filin` |
+| Password of your home Wi-Fi | needed once | not needed |
+| Open the page | `filin.local`, any time | first join `filin`, then the page opens |
+| Internet on the phone | stays | none over Wi-Fi while you are on `filin` |
+| Good for | every day | guests, trade fairs, no router, privacy |
+
+## 1. Connect it to your Wi-Fi
+This is the way over your home Wi-Fi. For the other one see [Use it directly](#use-it-directly). You do this once. It takes about 3 minutes. You need a phone and the password of your home Wi-Fi.
+
+![Three screens: choose the way, choose the network, type the password](guide/first_start.png)
 
 1. **Plug in the owl.** Do not hang it up yet. You need the text on its back.
-2. **Join the Wi-Fi of the owl.** Open the Wi-Fi settings of your phone, choose `filin` and type the password `filinlight`. Both stand on the back of the owl.
+2. **Join the Wi-Fi of the owl.** Open the Wi-Fi settings of your phone, choose `filin` and type the password `filinlight`. Both stand on the back of the owl. Your phone or browser may ask once if it may find devices on your local network. Tap **Allow**. The owl's page only talks to the owl.
 3. **Wait for the owl's page.** It usually opens by itself. If it does not, open `http://4.3.2.1` in the browser. If the phone says "no internet", stay connected.
-4. **Tap your home Wi-Fi** in the list and type its password.
+4. **Tap Over your home Wi-Fi**, then your network in the list, and type its password.
 5. **Watch the owl.** Two slow wing beats: it worked. Red eyes: it did not, try again.
-6. **Put your phone back on your home Wi-Fi** and open `filin.local`.
+6. **Put your phone back on your home Wi-Fi** and open `filin.local`. The page also works on a PC in the same Wi-Fi, at `http://filin.local`.
+
+### Use it directly
+The owl does not get the password of your home Wi-Fi.
+
+1. Do steps 1 to 3 above, then tap **Directly, without access to your home network**. That is all.
+2. **Each time you want to use the owl:** join the Wi-Fi `filin` on your phone. Stay connected, even if the phone says "no internet". The page usually opens by itself. If it does not, open `http://4.3.2.1`.
+3. **Page does not open?** Turn off mobile data for a moment.
+
+Everybody who knows the name and password on the back of the owl can control it. You can change both in **Settings > The owl's own Wi-Fi**. Then the text on the back is no longer right.
 
 ## 2. Put it on your home screen
-Then the owl is one tap away. Open `filin.local` first.
+This is for the way over your home Wi-Fi. Then the owl is one tap away. Open `filin.local` first.
 
 | Phone | How |
 |---|---|
@@ -59,7 +79,7 @@ A plain, light wall and a dark room give the best wings. Leave about half a mete
 - The round button switches the lights on and off.
 - The big bar is the brightness.
 - Tap a picture to change the scene.
-- **Moves:** Flap beats the wings three times. Blink and Wink move the eyes. Startle is a short white flash.
+- **Moves:** Flap beats the wings three times. Blink and Wink move the eyes. Startle throws the wings up for a moment, with the eyes wide open.
 - **Change scenes by itself** goes through all scenes.
 
 **Colors**
@@ -70,7 +90,7 @@ A plain, light wall and a dark room give the best wings. Leave about half a mete
 
 **Settings**
 
-- **Wi-Fi:** which network the owl uses, and its address.
+- **Wi-Fi:** which way the owl uses, its address, and a button to change the way.
 - **More:** power limit, LED check, and the owl's own Wi-Fi. **First scenes** brings back the 8 scenes of a new owl.
 
 ## 5. Without a phone
@@ -85,7 +105,7 @@ If you switched the owl off on the page, it stays dark when you plug it in again
 | Problem | What to do |
 |---|---|
 | The phone does not join `filin` | The password is `filinlight`: small letters, no space. Did you change the name or the password before? Reset the Wi-Fi settings, see below: that brings the first ones back |
-| The page does not open after joining | Stay on `filin` and open `http://4.3.2.1`. If the browser warns that the page is not secure, continue |
+| The page does not open after joining | Stay on `filin` and open `http://4.3.2.1`. Turn off mobile data for a moment. If the browser warns that the page is not secure, continue |
 | My Wi-Fi is not in the list | The owl only sees 2.4 GHz Wi-Fi. Many routers have a separate name for it. Move the owl closer to the router |
 | Red eyes after the password | Check the password. Capital and small letters count |
 | `filin.local` does not open | Is the phone on the home Wi-Fi, not on a guest network? Turn off any VPN. Some older phones do not find the name: use the number address from **Settings > Wi-Fi** |
@@ -100,7 +120,7 @@ If you switched the owl off on the page, it stays dark when you plug it in again
 **Reset the Wi-Fi settings:** take the owl off the wall and leave the USB cable in. Press the BOOT button **8 times quickly**, through its hole in the back panel, with a thin stick that is not metal. It worked when the Wi-Fi `filin` shows up on your phone. Your scenes stay. The other hole, RESET, only restarts the owl. If your back panel is older and has no holes: unplug the owl, take the panel off (two screws), plug the USB cable into the panel alone and press BOOT on the board.
 
 ## 7. Who can control it
-Everyone on your home Wi-Fi. The owl has no account, sends nothing to the internet and has no camera. It comes without a microphone. Your Wi-Fi password is stored on the board inside the owl, so reset the Wi-Fi settings before you give the owl away.
+Over your home Wi-Fi: everyone on it. Directly: everyone who knows the name and password of the owl's own Wi-Fi. The owl has no account, sends nothing to the internet and has no camera. It comes without a microphone. The password of your home Wi-Fi is saved only on the board inside the owl. **Before you give the owl away,** press BOOT 8 times as above: this deletes the saved home Wi-Fi.
 
 **Only if somebody built the optional microphone into your owl:** it is off until you turn it on in **Settings > Microphone**, and a reset of the Wi-Fi settings turns it off again. It listens only while the movement Beat or Level is showing, and then the page shows a red sign at the top. The owl turns the sound into loudness and beat and throws it away at once. It does not record, save or send anything. If there is no **Microphone** in the settings, your owl has none.
 
@@ -220,7 +240,7 @@ Do this **before** you close the owl.
 No port to choose? Hold the BOOT button on the board while you plug it in.
 
 ## 5. Test all lights
-Connect the owl as in part 1, or stay on the owl's own Wi-Fi, open `http://4.3.2.1` and tap **Use the owl's own Wi-Fi** (you can connect it later in **Settings**). Go to **Settings > Check the LEDs** and step through all 14 pairs. Every pair must light up on both strips. Repair now, it is much harder later.
+Connect the owl as in part 1, or stay on the owl's own Wi-Fi, open `http://4.3.2.1` and tap **Directly, without access to your home network** (you can connect it later in **Settings**). Your phone or browser may ask once if it may find devices on your local network. Tap **Allow**. The owl's page only talks to the owl. Once the owl is on your home Wi-Fi, the page also works on a PC in the same Wi-Fi, at `http://filin.local`. Go to **Settings > Check the LEDs** and step through all 14 pairs. Every pair must light up on both strips. Repair now, it is much harder later.
 
 ## 6. Put it together
 **The body and its three cables**

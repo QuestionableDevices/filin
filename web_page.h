@@ -7,7 +7,7 @@ const char WEB_PAGE[] PROGMEM = R"PAGE(<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>filin</title>
+<title>Filin</title>
 <!--META-->
 <meta name="theme-color" content="#0b0a0c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,103 +17,140 @@ const char WEB_PAGE[] PROGMEM = R"PAGE(<!DOCTYPE html>
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/icon.png">
 <style>
-:root{color-scheme:dark;--bg:#0b0a0c;--card:#1c1a1f;--up:#2a272e;--line:#3b3740;--text:#f4f1f5;--soft:#b3acb8;--glow:#ffb52e;--on-glow:#1a1200;--bad:#ff8f7d}
+:root{color-scheme:dark;--bg:#08070b;--panel:#131118;--card:#1b1822;--up:#272331;--line:#393446;--text:#f6f3f9;--soft:#c2bbd0;--glow:#ffb52e;--g:255,181,46;--on-glow:#1a1100;--bad:#ff8f7d;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(104px + env(safe-area-inset-bottom))}
-#tab-design{padding-bottom:76px}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,rgba(var(--g),.07),transparent 65%),var(--bg);color:var(--text);font:16px/1.48 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;letter-spacing:-.006em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active,.scene:active canvas{transform:none!important}.tap-ring{display:none}}
+.wrap{max-width:540px;margin:0 auto;padding:0 14px calc(114px + env(safe-area-inset-bottom))}
+#tab-design{padding-bottom:92px}
 button,input,select{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;touch-action:manipulation}
-button:active{background:var(--up)}
-button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--glow)}
-button.main{background:var(--glow);color:var(--on-glow);font-weight:650}
+button{min-height:48px;border:0;border-radius:15px;background:var(--card);padding:9px 14px;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:background .17s var(--ease),transform .15s var(--ease),box-shadow .18s var(--ease),color .16s var(--ease)}
+button:active{background:var(--up);transform:scale(.965)}
+button[aria-pressed=true]{background:linear-gradient(rgba(var(--g),.14),rgba(var(--g),.14)),var(--up);box-shadow:inset 0 0 0 2px var(--glow)}
+button.main{background:var(--glow);color:var(--on-glow);font-weight:660;box-shadow:0 6px 20px rgba(var(--g),.28)}
 button.wide{width:100%}
-button.text{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+button.text{background:none;box-shadow:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
-h2{font-size:18px;font-weight:650;margin:26px 0 10px}
-h3{font-size:16px;font-weight:600;margin:20px 0 6px}
+h2{font-size:13.5px;font-weight:680;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:24px 2px 10px}
+h3{font-size:16px;font-weight:600;margin:18px 0 6px}
 p{margin:0 0 12px;color:var(--soft);font-size:15px}p b{color:var(--text);font-weight:600}
-.stage{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:env(safe-area-inset-top) 0 8px}
-.bar{position:absolute;z-index:1;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-#link{font-size:14px;color:var(--soft)}#link.lost{color:var(--bad)}
+.stage{position:sticky;top:0;z-index:3;margin:0 -14px;padding:env(safe-area-inset-top) 0 8px;background:#000;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.bar{position:absolute;z-index:1;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+#link{font-size:13px;font-weight:600;color:var(--text);background:#16141d;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:5px 12px 5px 9px;display:inline-flex;align-items:center;gap:7px}
+#link::before{content:"";width:7px;height:7px;border-radius:50%;background:#6be39b;box-shadow:0 0 9px #6be39b}
+#link.lost{color:var(--bad)}#link.lost::before{background:var(--bad);box-shadow:none}
 )PAGE"
 #if MIC
-R"PAGE(#ears{background:#c62d1f;color:#fff;font-size:14px;font-weight:600;border-radius:14px;padding:4px 12px;white-space:nowrap})PAGE"
+R"PAGE(#ears{background:#c62d1f;color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:6px 12px;white-space:nowrap})PAGE"
 #endif
 R"PAGE(
-#power{pointer-events:auto;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(28,26,31,.85)}
-#power svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-#power[aria-pressed=true]{background:var(--glow);color:var(--on-glow);box-shadow:none}
-canvas.owl{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#030304;cursor:pointer}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#power{pointer-events:auto;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:#1b1822;border:1px solid rgba(255,255,255,.12)}
+#power svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+#power[aria-pressed=true]{background:var(--glow);color:var(--on-glow);border-color:transparent;box-shadow:0 0 24px rgba(var(--g),.45)}
+canvas.owl{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain;background:#000;cursor:pointer;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.tap-ring{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:2px solid var(--glow);box-shadow:0 0 14px var(--glow);pointer-events:none;opacity:0;transform:scale(.35);transition:transform .24s var(--ease),opacity .24s var(--ease)}
+.tap-ring.on{opacity:1;transform:scale(1.15)}
+main[role=tabpanel]{animation:tabIn .2s var(--ease)}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.grid4 button{padding:8px 2px;font-size:15px}.grid4.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.scene{padding:0;text-align:left;overflow:hidden;display:block;position:relative}
-.scene canvas{display:block;width:100%;height:auto;background:#030304}
-.scene span{display:block;padding:9px 12px 11px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scene[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px var(--glow);pointer-events:none}
+.grid4 button{padding:9px 5px;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#moves button{flex-direction:column;min-height:68px;padding:10px 4px;gap:6px;border-radius:16px;background:linear-gradient(180deg,var(--up),var(--card));border:1px solid rgba(255,255,255,.06);font-weight:560}
+#moves button .ico-s{width:21px;height:21px;color:var(--glow)}
+.grid4.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#moves.two button{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 12px;gap:8px}
+.ico-s{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}
+.scene{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;position:relative;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.07);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.scene canvas{display:block;width:100%;height:auto;background:#030304;transition:transform .22s var(--ease)}
+.scene:active canvas{transform:scale(.98)}
+.scene-foot{flex:1;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px 11px;background:linear-gradient(180deg,rgba(27,24,34,.6),var(--card))}
+.scene span{display:block;font-weight:590;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.scene .fx-dot{width:7px;height:7px;border-radius:50%;flex:none;background:rgba(255,255,255,.16);transition:background .18s,box-shadow .18s}
+.scene.moving .fx-dot{background:rgba(255,255,255,.42)}
+.scene[aria-pressed=true]{border-color:var(--glow);box-shadow:0 8px 26px rgba(var(--g),.2)}
+.scene[aria-pressed=true] .fx-dot{background:var(--glow);box-shadow:0 0 9px var(--glow)}
+.scene[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 2px var(--glow);pointer-events:none}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
-.slider{margin:0 0 10px}
-.slider label{display:flex;justify-content:space-between;font-size:15px}
-.slider output{color:var(--soft);font-variant-numeric:tabular-nums}
+.led button{flex:none}.led span{text-align:center}
+.slider{margin:0 0 12px}
+.slider label{display:flex;justify-content:space-between;font-size:14.5px;color:var(--soft);margin-bottom:2px}
+.slider output{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)))}
-input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
-.big{position:relative;margin:4px 0 0}
-.big label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;pointer-events:none;font-weight:600;color:transparent;background:linear-gradient(90deg,var(--on-glow) var(--v,50%),var(--text) var(--v,50%));-webkit-background-clip:text;background-clip:text}
-.big output{color:transparent}
-.big input{height:58px;border-radius:16px;overflow:hidden;display:block}
-.big input::-webkit-slider-runnable-track{height:58px;border-radius:16px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
-.big input::-moz-range-track{height:58px;border-radius:16px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
-.big input::-webkit-slider-thumb{width:28px;height:58px;margin:0;border:0;border-radius:0;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:11px;border-radius:6px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)));box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:11px;border-radius:6px;background:var(--track,linear-gradient(90deg,var(--glow) var(--v,50%),var(--line) var(--v,50%)))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7.5px;border-radius:50%;background:#fff;border:3px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.5);transition:transform .14s var(--ease)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--bg)}
+.big{position:relative;margin:12px 0 0;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.09)}
+.big label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;pointer-events:none;font-weight:660;font-size:15.5px;color:transparent;background:linear-gradient(90deg,var(--on-glow) var(--v,50%),var(--text) var(--v,50%));-webkit-background-clip:text;background-clip:text}
+.big output{color:transparent;font-variant-numeric:tabular-nums}
+.big input{height:58px;border-radius:18px;overflow:hidden;display:block}
+.big input::-webkit-slider-runnable-track{height:58px;border-radius:18px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
+.big input::-moz-range-track{height:58px;border-radius:18px;background:linear-gradient(90deg,var(--glow) var(--v,50%),var(--card) var(--v,50%))}
+.big input::-webkit-slider-thumb{width:28px;height:58px;margin:0;border:0;border-radius:0;background:none;box-shadow:none}
 .big input::-moz-range-thumb{width:28px;height:58px;border:0;background:none}
-input[type=text],input[type=password],select{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 14px}
-.field{margin-bottom:12px}.field label{display:block;font-size:15px;margin-bottom:5px}
+input[type=text],input[type=password],select{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 14px;transition:border-color .15s}
+input[type=text]:focus,input[type=password]:focus,select:focus{border-color:var(--glow)}
+.field{margin-bottom:12px}.field label{display:block;font-size:14.5px;color:var(--soft);margin-bottom:5px}
 .pick{display:flex;gap:6px;margin-bottom:12px}
-.pick button{flex:1;padding:8px 2px}
-#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.sw button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.switch{position:relative;width:58px;min-height:34px;height:34px;border-radius:17px;padding:0;flex:none;background:var(--line)}
-.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch[aria-checked=true]{background:var(--glow)}
+.pick button{flex:1;padding:8px 4px;font-size:14.5px}
+#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#pair button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px}
+#pair button i{display:block;width:22px;height:5px;border-radius:3px;background:var(--c,var(--line));box-shadow:0 0 6px var(--c,transparent)}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px;background:var(--panel);padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.06)}
+.sw button{min-height:44px;aspect-ratio:1;padding:0;border-radius:50%;box-shadow:inset 0 2px 4px rgba(255,255,255,.28),inset 0 -2px 5px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.15);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--panel),0 0 0 4.5px #fff;transform:scale(1.08)}
+.switch{position:relative;width:58px;min-height:44px;height:44px;border-radius:22px;padding:0;flex:none;background:none;box-shadow:none;display:grid;place-items:center}
+.switch::before{content:"";width:56px;height:32px;border-radius:16px;background:var(--line);transition:background .18s var(--ease)}
+.switch::after{content:"";position:absolute;top:9px;left:6px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s var(--ease);box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.switch[aria-checked=true]::before{background:var(--glow)}
 .switch[aria-checked=true]::after{transform:translateX(24px)}
-.tip{background:var(--card);border-radius:18px;padding:16px;margin:14px 0 0}
-.tip button:not(.main){background:var(--up)}.tip h2{margin:0 0 6px}.tip ol,.sheet ol{margin:0 0 12px;padding-left:22px;font-size:15px}.tip li,.sheet li{margin:4px 0}
+.tip{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px;margin:14px 0 0}
+.tip button:not(.main){background:var(--up)}.tip h2{margin:0 0 6px;text-transform:none;letter-spacing:-.01em;font-size:17px;color:var(--text)}.tip ol,.sheet ol{margin:0 0 12px;padding-left:22px;font-size:15px}.tip li,.sheet li{margin:4px 0}
 .home{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.home .ico{width:56px;height:56px;border-radius:13px;flex:none}
+.home .ico{width:56px;height:56px;border-radius:14px;flex:none}
 .home h2{margin:0}.home p{margin:0}
-details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
-summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:550;list-style:none}
+details{background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:0 14px;margin-bottom:8px}
+summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:580;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin:0 6px 4px;flex:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin:0 4px 4px;flex:none;transition:transform .18s var(--ease)}
 details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
-details>div{padding-bottom:16px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#121014;border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
-nav div{max-width:488px;margin:0 auto;display:flex;gap:8px}
-nav button{flex:1;padding:8px 4px;background:none;color:var(--soft);min-height:52px}
-nav button[aria-selected=true]{color:var(--text);font-weight:650;background:var(--up)}
-#keep{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;max-width:488px;margin:0 auto;background:var(--up);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 30px #000a}
-#msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:488px;margin:0 auto;background:var(--text);color:#17141a;border-radius:14px;padding:13px 16px;text-align:center}
-.sheet{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
-.sheet>div{max-width:440px;margin:0 auto}
-.sheet h1{font-size:28px;line-height:1.12;letter-spacing:-.01em;margin:18px 0 8px;text-wrap:balance}
-.sheet canvas.mini{display:block;width:100%;height:auto;border-radius:18px;background:#030304}
-.net{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:56px;margin-bottom:8px;font-weight:550}
-.net i{display:flex;gap:3px;align-items:flex-end;height:16px;flex:none}.net i b{width:4px;border-radius:2px;background:var(--line)}.net i b.y{background:var(--text)}
-.addr{display:block;font-size:26px;font-weight:650;letter-spacing:-.01em;color:var(--text);margin:2px 0}
-.auto{font-size:14px;margin:10px 0 0}.auto button{min-height:0;padding:10px 4px;margin:-10px 0;background:none;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+details>div{padding:2px 0 14px;animation:tabIn .18s var(--ease)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:88px;background:linear-gradient(180deg,transparent,var(--bg) 74%);pointer-events:none;z-index:2}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:500px;margin:0 auto;background:#15131c;border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:5px;box-shadow:0 14px 38px rgba(0,0,0,.65)}
+nav div{display:flex;gap:4px}
+nav button{flex:1 0 auto;padding:6px 8px;background:none;box-shadow:none;color:var(--soft);min-height:48px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+nav button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--on-glow);font-weight:670;background:var(--glow);box-shadow:0 4px 16px rgba(var(--g),.35)}
+nav button[aria-selected=true] svg{color:var(--on-glow)}
+#keep{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;max-width:500px;margin:0 auto;background:#24202e;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 34px rgba(0,0,0,.7);animation:popUp .18s var(--ease)}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;max-width:500px;margin:0 auto;background:var(--text);color:#15121a;font-weight:580;border-radius:16px;padding:13px 16px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.6);animation:popUp .18s var(--ease)}
+@keyframes popUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sheet{position:fixed;inset:0;z-index:6;background:rgba(5,4,8,.9);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:grid;align-items:end;animation:fadeBg .18s var(--ease)}
+.sheet>div{width:100%;max-width:440px;margin:0 auto;background:#15131c;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.75);animation:sheetUp .22s var(--ease)}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.sheet h1{font-size:25px;line-height:1.15;letter-spacing:-.01em;margin:12px 0 8px;text-wrap:balance}
+@media(max-height:700px){.sheet canvas.mini.ways{display:none}}
+.sheet canvas.mini{display:block;width:100%;height:auto;border-radius:16px;background:#030304}
+.net{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:54px;margin-bottom:8px;font-weight:560}
+.net i{display:flex;gap:3px;align-items:flex-end;height:16px;flex:none}.net i b{width:4px;border-radius:2px;background:var(--line)}.net i b.y{background:var(--glow)}
+.way{display:block;width:100%;background:var(--up);border:1px solid var(--line);text-align:left;padding:15px 16px;margin-bottom:10px;line-height:1.4}.way b{display:block;font-size:17px;font-weight:660;line-height:1.25}.way span{display:block;margin-top:5px;font-size:15px;font-weight:400;color:var(--soft)}.way span b{display:inline;font-size:inherit;color:var(--text)}.way .mark{margin:0 0 7px;font-size:13px;font-weight:660;color:var(--glow)}
+#ownAsk .text{background:none;box-shadow:none}
+.now{display:block;margin-bottom:5px;font-size:16px;font-weight:660}
+.addr{display:block;font-size:25px;font-weight:660;letter-spacing:-.01em;color:var(--glow);margin:4px 0}
+.auto{font-size:14px;margin:10px 0 0}.auto button{min-height:44px;padding:10px 4px;margin:-12px 0;background:none;box-shadow:none;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .err{color:var(--bad);font-size:15px;margin:-4px 0 12px}
-#qr canvas{display:block;margin:0 auto 12px;border-radius:12px;image-rendering:pixelated;width:232px;height:232px}
-table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{padding-right:12px;white-space:nowrap}
-@media(max-height:640px){canvas.owl{max-height:30vh}}
-@media(max-height:500px) and (min-width:640px){.wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}.stage{margin:0;height:calc(100vh - 66px);display:grid;align-items:center}canvas.owl{max-height:calc(100vh - 90px)}main{grid-column:2;padding-top:12px}nav div{max-width:none}}
+#qr canvas{display:block;margin:0 auto 12px;border-radius:14px;image-rendering:pixelated;width:232px;height:232px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{padding-right:12px;white-space:nowrap}
+@media(max-width:359px){.led{flex-wrap:wrap}.led span{order:-1;flex:1 0 100%}nav button svg{display:none}.sw{grid-template-columns:repeat(4,minmax(0,1fr))}.sw button{width:48px;margin:auto}}
+@media(max-height:640px){canvas.owl{max-height:29vh}}
+@media(max-height:500px) and (min-width:640px){.wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}.stage{margin:10px 0 0;height:calc(100vh - 86px);display:grid;align-items:center;border-radius:22px;border:1px solid rgba(255,255,255,.08)}canvas.owl{max-height:calc(100vh - 110px)}main{grid-column:2;padding-top:12px}}
+@media(min-width:900px) and (min-height:501px){body::after{top:0;bottom:auto;height:90px;background:linear-gradient(0deg,transparent,var(--bg) 74%)}.wrap{max-width:1380px;display:grid;grid-template-columns:minmax(0,1fr) 456px;gap:0 36px;align-items:start;padding:24px 28px 40px}.stage{top:24px;margin:0;min-height:calc(100vh - 48px);padding:28px 12px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.09);display:grid;place-items:center}canvas.owl{max-height:calc(100vh - 110px)}main{grid-column:2;padding-top:72px}#tab-perform>.big{margin:0}#tab-design{padding-bottom:96px}nav{top:20px;bottom:auto;left:auto;right:max(28px,calc(50vw - 662px));width:456px;max-width:none;margin:0}#keep,#msg{left:auto;right:max(28px,calc(50vw - 662px));bottom:24px;width:456px;max-width:none;margin:0}.sheet{align-items:center}}
+@media(min-width:900px) and (min-height:501px) and (hover:hover){#addTip,#addBtn{display:none}button:hover{filter:brightness(1.09)}}
 </style>
 </head>
 <body>
@@ -125,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border
 R"PAGE(<span id="ears" role="status" hidden data-t="mOn">Microphone is on</span>)PAGE"
 #endif
 R"PAGE(<button id="power" aria-pressed="false" data-a="light0" aria-label="Lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/></svg></button></div>
-  <canvas class="owl" id="owl" width="663" height="438" role="img" data-a="prev" aria-label="Preview of the lamp and its light on the wall. Tap the light or an eye to pick its color."></canvas>
+  <canvas class="owl" id="owl" width="663" height="438" role="img" data-a="prev" aria-label="Preview of the lamp and its light on the wall. Tap the light or an eye to pick its color."></canvas><i class="tap-ring" id="tapRing" aria-hidden="true"></i>
  </div>
 
  <main id="tab-perform" role="tabpanel">
@@ -138,7 +175,7 @@ R"PAGE(<button id="power" aria-pressed="false" data-a="light0" aria-label="Light
   <h2 data-t="scenes">Scenes</h2>
   <div class="grid2" id="scenes"></div>
   <h2 data-t="moves">Moves</h2>
-  <div class="grid4" id="moves"><button data-do="flap" data-t="flap">Flap</button><button data-do="blink" data-t="blink">Blink</button><button data-do="wink" data-t="wink">Wink</button><button data-do="startle" data-t="startle">Startle</button></div>
+  <div class="grid4" id="moves"><button data-do="flap"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 14.5c3-4.5 6.2-5.2 9.5-1.5 3.3-3.7 6.5-3 9.5 1.5"/></svg><span data-t="flap">Flap</span></button><button data-do="blink"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c3.5-5 15.5-5 19 0-3.5 5-15.5 5-19 0z"/><circle cx="12" cy="12" r="2.4"/></svg><span data-t="blink">Blink</span></button><button data-do="wink"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5c1.5 2 4.5 2 6 0M13.5 12c1.6-2.4 5.4-2.4 7 0-1.6 2.4-5.4 2.4-7 0z"/><circle cx="17" cy="12" r="1.1" fill="currentColor"/></svg><span data-t="wink">Wink</span></button><button data-do="startle"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L6 13.2h5.5L10.5 21 18 10.8h-5.5z"/></svg><span data-t="startle">Startle</span></button></div>
   <div class="row" style="margin-top:14px"><span id="showL" data-t="showL">Change scenes by itself</span><button class="switch" role="switch" id="show" aria-labelledby="showL"></button></div>
   <div class="slider" id="showBox"><label for="showSec" data-t="every">Every <output></output></label><input type="range" id="showSec" min="5" max="120" step="5"></div>
  </main>
@@ -181,6 +218,8 @@ R"PAGE(
   <section class="tip" style="margin-top:0">
    <p id="netText"></p>
    <button class="wide" id="netBtn"></button>
+   <button class="wide" id="ownBtn" style="margin-top:8px" data-t="useDir">Use it directly, without access to the home network</button>
+   <div id="ownAsk" style="margin-top:12px" hidden><p role="alert" id="ownQ"></p><button id="ownYes" class="main wide" data-t="useYes">Yes, use it directly</button><button id="ownNo" class="text wide" data-t="cancel">Cancel</button></div>
   </section>
   <h2 data-t="share">Open it on another phone</h2>
   <p id="shareText"></p>
@@ -200,12 +239,12 @@ R"PAGE(
   <h2 data-t="more">More</h2>
   <details><summary data-t="noPh">Without a phone</summary><div>
    <p data-t="noPh1">Switch the power on, then within 3 seconds off and on again: next scene. Each quick repeat moves on.</p>
-   <p id="btnNote" data-t="noPh2">Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.</p>
+   <p id="btnNote" data-t="noPh2">Only if your owl has the extra button on pin 3. The BOOT button, through its hole in the back panel, does the same.</p>
    <table><tr><td data-t="b1">Button, 1 press</td><td data-t="b1t">Next scene</td></tr><tr><td data-t="b2">2 presses</td><td data-t="b2t">Wing flap</td></tr><tr><td data-t="b3">3 presses</td><td data-t="b3t">Lights on or off</td></tr><tr><td data-t="bH">Hold</td><td data-t="bHt">Brighter or dimmer</td></tr><tr><td data-t="b8">8 presses</td><td data-t="b8t">Reset all Wi-Fi settings</td></tr></table>
   </div></details>
   <details><summary data-t="own">The owl's own Wi-Fi</summary><div>
-   <p data-t="own1">Used for the first start, and when the home Wi-Fi is not there.</p>
-   <p data-t="own2">If you change the name or password, the code on the back of the lamp stops working. 8 presses on the board's BOOT button, behind the back panel, bring the old ones back.</p>
+   <p data-t="own1">Used for the first start, when you use the owl directly, and when the home Wi-Fi is not there.</p>
+   <p data-t="own2">If you change the name or password, the text on the back of the lamp is no longer right. 8 presses on the BOOT button, through its hole in the back panel, bring the old ones back.</p>
    <p id="passNote" hidden data-t="ownPw"><b>It still has its starting password.</b> Anyone who guesses it can control the lamp.</p>
    <div class="field"><label for="ssid" data-t="ssid">Name</label><input type="text" id="ssid" maxlength="31" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
    <div class="field"><label for="pass" data-t="newPw">New password, at least 8 characters</label><input type="text" id="pass" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
@@ -224,7 +263,7 @@ R"PAGE(
   </div></details>
   <details><summary data-t="test">Check the LEDs</summary><div>
    <p data-t="testP">Lights one pair at a time in white. Pair 1 should raise the wing, pair 7 should lay it flat, on the same side as in the preview. If not, use the switches below.</p>
-   <div class="row"><button id="tPrev" data-a="prevP" data-t="back" aria-label="Previous pair">Back</button><span id="tNow" data-t="tOff">Off</span><button id="tNext" data-a="nextP" aria-label="Next pair" data-t="next">Next</button></div>
+   <div class="row led"><button id="tPrev" data-a="prevP" data-t="back" aria-label="Previous pair">Back</button><span id="tNow" data-t="tOff">Off</span><button id="tNext" data-a="nextP" aria-label="Next pair" data-t="next">Next</button></div>
    <button id="tStop" class="wide" style="margin-top:8px" hidden data-t="stop">Stop the check</button>
    <div class="row" style="margin-top:8px"><span id="swL" data-t="swLR">Swap left and right</span><button class="switch" role="switch" id="swapLR" aria-labelledby="swL"></button></div>
    <div class="row"><span id="suL" data-t="swUD">Swap up and down</span><button class="switch" role="switch" id="swapUD" aria-labelledby="suL"></button></div>
@@ -247,7 +286,7 @@ R"PAGE(
  <p class="auto" hidden></p>
 </div></div>
 <div id="msg" role="status" hidden></div>
-<nav><div role="tablist"><button role="tab" data-tab="perform" data-t="scenes">Scenes</button><button role="tab" data-tab="design" data-t="colors">Colors</button><button role="tab" data-tab="setup" data-t="setup">Settings</button></div></nav>
+<nav><div role="tablist"><button role="tab" data-tab="perform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/></svg><span data-t="scenes">Scenes</span></button><button role="tab" data-tab="design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c0 0-6 6.7-6 11a6 6 0 0 0 12 0c0-4.3-6-11-6-11z"/><path d="M9.5 14.8a2.5 2.5 0 0 0 2.5 2.5"/></svg><span data-t="colors">Colors</span></button><button role="tab" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8m4 0h4M4 16h4m4 0h8"/><circle cx="14" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg><span data-t="setup">Settings</span></button></div></nav>
 
 <script>
 "use strict";
@@ -260,11 +299,13 @@ var EN={name:"English",html:"en",
  on:"Connected",off:"No connection. Check the Wi-Fi.",noAns:"No answer from the lamp. Try again.",litOn:"Lights are on",litOff:"Lights are off",
  badP:"The Wi-Fi did not take this password. Check it and try again.",badN:"The owl could not reach {1}. Move it closer to the router, or pick another network.",typeN:"Type the name of your Wi-Fi",pw8:"A Wi-Fi password has at least 8 characters",short:"The password needs at least 8 characters",
  e1:"Name: 1 to 31 plain characters",e2:"Password: 8 to 63 plain characters",e3:"Name: 1 to 32 characters",e4:"name is too long",e5:"no scene",e6:"unknown action",e7:"colors: need 96 hex digits",e8:"colors: not hex",
- cnH:"Connect the owl to your home Wi-Fi",cnP:"You do this once. After that the owl opens like any web page.",look:"Looking for networks...",useOwn:"Use the owl's own Wi-Fi",other:"Other network",none:"None found. Type the name",ghz:"Home not in the list? The owl only sees 2.4 GHz Wi-Fi.",signal:"signal {1} of 3",
+ wayH:"How do you want to use the owl?",way1:"Over your home Wi-Fi",way1p:"Open it any time from any phone at home. Your phone stays online.",wayM:"Easier every day",way2:"Directly, without access to your home network",way2p:"No home password needed. Each time, first join the Wi-Fi <b>{1}</b> on your phone.",wayN:"You can change this later in Settings. Your Wi-Fi password is saved only in the owl.",
+ dirH:"Done",dirP:"The owl stays on its own Wi-Fi.",dirS:"The owl stays on its own Wi-Fi for now. When {1} is there again, it goes back to it.",dirN:"Next time: join <b>{1}</b>, then open the page.",dirQ:"Page does not open? Turn off mobile data for a moment.",
+ cnH:"Connect the owl to your home Wi-Fi",cnP:"You do this once. After that the owl opens like any web page.",look:"Looking for networks...",other:"Other network",none:"None found. Type the name",ghz:"Home not in the list? The owl only sees 2.4 GHz Wi-Fi.",signal:"signal {1} of 3",
  pwH:"Password for {1}",yourW:"Your Wi-Fi",pwL:"Wi-Fi password",see:"Show the password",conn:"Connect",
  joinH:"Connecting to {1}",joinP:"Watch the owl. <b>Two slow wing beats</b> mean it is connected. <b>Red eyes</b> mean it did not work.",joinL:"Your phone may lose the owl's Wi-Fi now. That is normal.",lostP:"Wing beats seen? Go back to your home Wi-Fi and open",
- okH:"The owl is on {1}",ok1:"Put your phone back on <b>{1}</b>",ok2:"Open this address in the browser",okIp:"If it does not open, try {1}.",okBtn:"Open the owl",
- netHome:"The owl is on <b>{1}</b>. Any phone on this Wi-Fi can open it at<span class=\"addr\">{2}.local</span>If a phone does not find that name, use {3}.",netOwn:"The owl uses its own Wi-Fi, so your phone has to leave the home Wi-Fi every time.",netChg:"Change Wi-Fi",netCon:"Connect to the home Wi-Fi",
+ okH:"The owl is on {1}",ok1:"Put your phone back on <b>{1}</b> and wait until it is connected",ok2:"Open this address in the browser",okIp:"If it does not open, try {1}.",okBtn:"Open the owl",
+ netHome:"The owl is on <b>{1}</b>. Any phone on this Wi-Fi can open it at<span class=\"addr\">{2}.local</span>If a phone does not find that name, use {3}.",netOwn:"You use the owl directly, over its own Wi-Fi <b>{1}</b>.",leaveQ:"The owl leaves your home Wi-Fi and forgets its password. Then join <b>{1}</b> on your phone.",netChg:"Change Wi-Fi",netCon:"Connect to the home Wi-Fi",
  shHome:"On the same Wi-Fi, point the phone camera at this code. The page opens.",shOwn:"Point the phone camera at this code to join the owl's Wi-Fi. The page should open by itself.",qrHide:"Hide the code",wSaved:"Saved. The owl restarts and comes back in a moment.",wJoin:"Saved. Now join {1} with the new password.",
  addI:"<li>Tap <b>Share</b> in Safari</li><li>Tap <b>Add to Home Screen</b></li>",addA:"<li>Tap the <b>three dots</b> in Chrome</li><li>Tap <b>Add to Home screen</b></li>",addB:"<li>iPhone: <b>Share</b>, then <b>Add to Home Screen</b></li><li>Android: <b>three dots</b>, then <b>Add to Home screen</b></li>",
  fx0:"Steady",fx1:"Rainbow",fx2:"Flying",fx3:"Glide",fx4:"Breathe",fx5:"Embers",fx6:"Twinkle",fx7:"Aurora",
@@ -273,7 +314,7 @@ var EN={name:"English",html:"en",
  all:"All",both:"Both",eyeL:"Left",eyeR:"Right",lAll:"All lights",lN:"Light {1}",lUp:"Light {1}, wing raised",lFlat:"Light {1}, wing flat",hexBad:"Use six digits, like #FFB52E",
  repl:"{1} will be replaced.",latin:"Give the scene a name in Latin letters",saved:"Saved as {1}",firstOk:"The 8 first scenes are back",tL:"Left wing, pair {1}",tR:"Right wing, pair {1}",sec:"{1} s",ma:"{1} mA",noLim:"No limit")PAGE"
 #if MIC
-R"PAGE(,fx8:"Beat",fx9:"Level",mBtn:"The BOOT button behind the back panel:")PAGE"
+R"PAGE(,fx8:"Beat",fx9:"Level",mBtn:"The BOOT button, through its hole in the back panel:")PAGE"
 #endif
 R"PAGE(};
 var WORDS={
@@ -281,11 +322,13 @@ ru:{name:"Русский",html:"ru",
  on:"Подключено",off:"Нет связи. Проверьте Wi-Fi.",noAns:"Филин не отвечает. Попробуйте ещё раз.",litOn:"Свет включён",litOff:"Свет выключен",
  badP:"Сеть Wi-Fi не приняла этот пароль. Проверьте его и попробуйте ещё раз.",badN:"Филин не смог подключиться к {1}. Поднесите его ближе к роутеру или выберите другую сеть.",typeN:"Введите имя вашей сети Wi-Fi",pw8:"В пароле Wi-Fi не меньше 8 символов",short:"В пароле должно быть не меньше 8 символов",
  e1:"Имя сети: от 1 до 31 символа, латинские буквы и цифры",e2:"Пароль: от 8 до 63 символов, латинские буквы и цифры",e3:"Имя сети: от 1 до 32 символов",e4:"Слишком длинное название",e5:"Нет такой сцены",e6:"Неизвестное действие",e7:"Цвета: нужно 96 шестнадцатеричных цифр",e8:"Цвета: неверный код",
- cnH:"Подключите филина к домашнему Wi-Fi",cnP:"Это нужно сделать один раз. Потом филин открывается как обычная страница.",look:"Ищу сети...",useOwn:"Использовать Wi-Fi филина",other:"Другая сеть",none:"Ничего не найдено. Ввести имя",ghz:"Вашей сети нет в списке? Филин видит только Wi-Fi на 2,4 ГГц.",signal:"сигнал {1} из 3",
+ wayH:"Как вы хотите пользоваться филином?",way1:"Через домашний Wi-Fi",way1p:"Открывается в любое время с любого телефона дома. Интернет на телефоне остаётся.",wayM:"Удобнее каждый день",way2:"Напрямую, без доступа в домашнюю сеть",way2p:"Пароль от дома не нужен. Каждый раз сначала подключайте телефон к Wi-Fi <b>{1}</b>.",wayN:"Это можно изменить позже в настройках. Пароль от Wi-Fi хранится только в самом филине.",
+ dirH:"Готово",dirP:"Филин остаётся в своём Wi-Fi.",dirS:"Филин пока остаётся в своём Wi-Fi. Когда сеть {1} снова появится, он вернётся в неё.",dirN:"В следующий раз подключитесь к <b>{1}</b> и откройте страницу.",dirQ:"Не открывается? Ненадолго выключите мобильный интернет.",
+ cnH:"Подключите филина к домашнему Wi-Fi",cnP:"Это нужно сделать один раз. Потом филин открывается как обычная страница.",look:"Ищу сети...",other:"Другая сеть",none:"Ничего не найдено. Ввести имя",ghz:"Вашей сети нет в списке? Филин видит только Wi-Fi на 2,4 ГГц.",signal:"сигнал {1} из 3",
  pwH:"Пароль для {1}",yourW:"Ваш Wi-Fi",pwL:"Пароль Wi-Fi",see:"Показать пароль",conn:"Подключить",
  joinH:"Подключение к {1}",joinP:"Смотрите на филина. <b>Два медленных взмаха крыльев</b>: он подключился. <b>Красные глаза</b>: не получилось.",joinL:"Телефон может сейчас отключиться от Wi-Fi филина. Так и должно быть.",lostP:"Видели взмахи крыльев? Вернитесь в домашний Wi-Fi и откройте",
- okH:"Филин в сети {1}",ok1:"Верните телефон в сеть <b>{1}</b>",ok2:"Откройте этот адрес в браузере",okIp:"Если не открывается, попробуйте {1}.",okBtn:"Открыть страницу филина",
- netHome:"Филин в сети <b>{1}</b>. Любой телефон в этой сети Wi-Fi может открыть его по адресу<span class=\"addr\">{2}.local</span>Если телефон не находит это имя, откройте {3}.",netOwn:"Филин работает через собственный Wi-Fi, поэтому телефону каждый раз приходится выходить из домашней сети.",netChg:"Сменить Wi-Fi",netCon:"Подключить к домашнему Wi-Fi",
+ okH:"Филин в сети {1}",ok1:"Верните телефон в сеть <b>{1}</b> и подождите, пока он подключится",ok2:"Откройте этот адрес в браузере",okIp:"Если не открывается, попробуйте {1}.",okBtn:"Открыть страницу филина",
+ netHome:"Филин в сети <b>{1}</b>. Любой телефон в этой сети Wi-Fi может открыть его по адресу<span class=\"addr\">{2}.local</span>Если телефон не находит это имя, откройте {3}.",netOwn:"Вы управляете филином напрямую, через его Wi-Fi <b>{1}</b>.",useDir:"Напрямую, без доступа в домашнюю сеть",useYes:"Да, напрямую",leaveQ:"Филин выйдет из домашней сети и забудет её пароль. Затем подключите телефон к <b>{1}</b>.",netChg:"Сменить Wi-Fi",netCon:"Подключить к домашнему Wi-Fi",
  shHome:"В той же сети Wi-Fi отсканируйте этот QR-код камерой телефона. Страница откроется.",shOwn:"Отсканируйте этот QR-код камерой телефона, чтобы войти в Wi-Fi филина. Страница должна открыться сама.",qrHide:"Скрыть QR-код",wSaved:"Сохранено. Филин перезапустится и скоро снова будет на связи.",wJoin:"Сохранено. Теперь подключитесь к {1} с новым паролем.",
  addI:"<li>Нажмите <b>«Поделиться»</b> в Safari</li><li>Выберите <b>«На экран „Домой“»</b></li>",addA:"<li>Нажмите <b>три точки</b> в Chrome</li><li>Выберите <b>«Добавить на главный экран»</b></li>",addB:"<li>iPhone: <b>«Поделиться»</b>, затем <b>«На экран „Домой“»</b></li><li>Android: <b>три точки</b>, затем <b>«Добавить на главный экран»</b></li>",
  fx0:"Ровно",fx1:"Радуга",fx2:"Полёт",fx3:"Парение",fx4:"Дыхание",fx5:"Угли",fx6:"Искры",fx7:"Сияние",
@@ -300,27 +343,29 @@ ru:{name:"Русский",html:"ru",
  move:"Движение",speed:"Скорость",depth:"Контраст",single:"Цвет отдельных огней",singleP:"В каждом крыле 7 огней. 1 поднимает крыло, 7 расправляет его ровно. Выберите один, затем его цвет выше.",hexL:"Код цвета",
  bal:"Баланс и моргание",wingL:"Левое крыло",wingR:"Правое крыло",blinkL:"Моргать автоматически",about:"Примерно каждые",
  share:"Открыть на другом телефоне",qrShow:"Показать QR-код",addBtn:"Добавить филина на главный экран",lang:"Язык",more:"Ещё",
- noPh:"Без телефона",noPh1:"Включите питание, затем в течение 3 секунд выключите и включите снова: следующая сцена. Каждый быстрый повтор листает дальше.",noPh2:"Только если у вашего филина есть дополнительная кнопка на пине 3. Кнопка BOOT за задней панелью делает то же самое.",
+ noPh:"Без телефона",noPh1:"Включите питание, затем в течение 3 секунд выключите и включите снова: следующая сцена. Каждый быстрый повтор листает дальше.",noPh2:"Только если у вашего филина есть дополнительная кнопка на пине 3. Кнопка BOOT, через её отверстие в задней панели, делает то же самое.",
  b1:"Кнопка, 1 нажатие",b1t:"Следующая сцена",b2:"2 нажатия",b2t:"Взмах крыльев",b3:"3 нажатия",b3t:"Включить или выключить свет",bH:"Удерживать",bHt:"Ярче или темнее",b8:"8 нажатий",b8t:"Сбросить все настройки Wi-Fi",
- own:"Собственный Wi-Fi филина",own1:"Нужен для первого запуска и когда домашней сети нет.",own2:"Если изменить имя или пароль, QR-код на спине филина перестанет работать. 8 нажатий на кнопку BOOT на плате, за задней панелью, вернут старые.",ownPw:"<b>Пароль всё ещё начальный.</b> Кто его угадает, сможет управлять филином.",ssid:"Имя сети",newPw:"Новый пароль, не меньше 8 символов",wSave:"Сохранить и перезапустить",
+ own:"Собственный Wi-Fi филина",own1:"Нужен для первого запуска, для управления напрямую и когда домашней сети нет.",own2:"Если изменить имя или пароль, надпись на спине филина станет неверной. 8 нажатий на кнопку BOOT, через её отверстие в задней панели, вернут старые.",ownPw:"<b>Пароль всё ещё начальный.</b> Кто его угадает, сможет управлять филином.",ssid:"Имя сети",newPw:"Новый пароль, не меньше 8 символов",wSave:"Сохранить и перезапустить",
  first:"Начальные сцены",firstP:"Возвращает 8 сцен нового филина. Wi-Fi и другие настройки сохранятся.",firstB:"Вернуть 8 начальных сцен",firstQ:"<b>Все 8 сцен будут заменены, и ваши тоже.</b> Отменить это нельзя.",firstY:"Да, заменить все 8",cancel:"Отмена",
  power:"Предел мощности",powP:"Только для слабых блоков питания USB. Если филин мигает или перезапускается, выберите предел пониже.",powN:"Сейчас: <span id=\"ma\">0</span> мА.",limit:"Предел",
  test:"Проверка светодиодов",testP:"Включает по одной паре белым светом. Пара 1 должна поднять крыло, пара 7 расправить его ровно, на той же стороне, что и в предпросмотре. Если нет, используйте переключатели ниже.",prevP:"Предыдущая пара",back:"Назад",tOff:"Выключено",nextP:"Следующая пара",next:"Дальше",stop:"Остановить проверку",swLR:"Поменять местами лево и право",swUD:"Поменять местами верх и низ",
  keep:"Вид изменён",keepB:"Сохранить сцену",saveT:"Сохраните этот вид",nameL:"Название",slotL:"Вместо сцены",saveB:"Сохранить",wifiT:"Подключение к Wi-Fi",setup:"Настройки",qrA:"QR-код")PAGE"
 #if MIC
 R"PAGE(,
- fx8:"Ритм",fx9:"Уровень",mOn:"Микрофон вкл.",mic:"Микрофон",mSw:"Использовать микрофон",mP1:"Нужен только для движений «Ритм» и «Уровень». Он слушает, только пока включено одно из них, и тогда вверху виден красный знак.",mP2:"Филин превращает звук в громкость и ритм и сразу его забывает. Ничего не записывается, не сохраняется и не отправляется.",mAsk:"«Ритм» и «Уровень» следуют за музыкой. Для этого филину нужен микрофон, а он выключен.",mYes:"Включить микрофон",mPrev:"Предпросмотр показывает пример ритма. Комнату он не слышит.",mBtn:"Кнопка BOOT за задней панелью:")PAGE"
+ fx8:"Ритм",fx9:"Уровень",mOn:"Микрофон вкл.",mic:"Микрофон",mSw:"Использовать микрофон",mP1:"Нужен только для движений «Ритм» и «Уровень». Он слушает, только пока включено одно из них, и тогда вверху виден красный знак.",mP2:"Филин превращает звук в громкость и ритм и сразу его забывает. Ничего не записывается, не сохраняется и не отправляется.",mAsk:"«Ритм» и «Уровень» следуют за музыкой. Для этого филину нужен микрофон, а он выключен.",mYes:"Включить микрофон",mPrev:"Предпросмотр показывает пример ритма. Комнату он не слышит.",mBtn:"Кнопка BOOT, через её отверстие в задней панели:")PAGE"
 #endif
 R"PAGE(},
 zh:{name:"中文",html:"zh-Hans",auto:"本页为自动翻译，未经人工校对。如果内容有误或看不懂，请切换到 [English]。",
  on:"已连接",off:"没有连接，请检查 Wi-Fi。",noAns:"猫头鹰没有回应，请再试一次。",litOn:"灯已打开",litOff:"灯已关闭",
  badP:"Wi-Fi 没有接受这个密码。请检查后再试一次。",badN:"猫头鹰连不上 {1}。请把它放得离路由器近一些，或选择其他网络。",typeN:"请输入 Wi-Fi 的名称",pw8:"Wi-Fi 密码至少有 8 个字符",short:"密码至少需要 8 个字符",
  e1:"名称：1 到 31 个英文字母、数字或符号",e2:"密码：8 到 63 个英文字母、数字或符号",e3:"名称：1 到 32 个字符",e4:"名称太长",e5:"没有这个场景",e6:"未知操作",e7:"颜色：需要 96 位十六进制数字",e8:"颜色：代码不正确",
- cnH:"把猫头鹰连接到家里的 Wi-Fi",cnP:"只需要做一次。以后打开猫头鹰就像打开普通网页一样。",look:"正在查找网络……",useOwn:"使用猫头鹰自己的 Wi-Fi",other:"其他网络",none:"没有找到，手动输入名称",ghz:"列表里没有你家的网络？猫头鹰只能看到 2.4 GHz 的 Wi-Fi。",signal:"信号强度 {1}，最高 3",
+ wayH:"你想怎样使用猫头鹰？",way1:"通过家里的 Wi-Fi",way1p:"家里的任何手机随时都能打开，手机不会断网。",wayM:"日常使用更方便",way2:"直接使用，不接入家里的网络",way2p:"不需要家里的密码。每次先让手机连接 Wi-Fi <b>{1}</b>。",wayN:"以后可以在设置中更改。Wi-Fi 密码只保存在猫头鹰里。",
+ dirH:"完成",dirP:"猫头鹰会一直使用它自己的 Wi-Fi。",dirS:"猫头鹰暂时使用它自己的 Wi-Fi。等 {1} 恢复后，它会重新连接过去。",dirN:"下次先连接 <b>{1}</b>，再打开页面。",dirQ:"页面打不开？请暂时关闭移动数据。",
+ cnH:"把猫头鹰连接到家里的 Wi-Fi",cnP:"只需要做一次。以后打开猫头鹰就像打开普通网页一样。",look:"正在查找网络……",other:"其他网络",none:"没有找到，手动输入名称",ghz:"列表里没有你家的网络？猫头鹰只能看到 2.4 GHz 的 Wi-Fi。",signal:"信号强度 {1}，最高 3",
  pwH:"{1} 的密码",yourW:"你的 Wi-Fi",pwL:"Wi-Fi 密码",see:"显示密码",conn:"连接",
  joinH:"正在连接 {1}",joinP:"请看猫头鹰。<b>翅膀慢慢扇动两次</b>表示连接成功。<b>眼睛变红</b>表示没有成功。",joinL:"手机现在可能会断开猫头鹰的 Wi-Fi，这是正常的。",lostP:"看到翅膀扇动了吗？请回到家里的 Wi-Fi，然后打开",
- okH:"猫头鹰已连接到 {1}",ok1:"让手机重新连上 <b>{1}</b>",ok2:"在浏览器中打开这个地址",okIp:"如果打不开，请试试 {1}。",okBtn:"打开猫头鹰的页面",
- netHome:"猫头鹰已连接到 <b>{1}</b>。连着这个 Wi-Fi 的手机都可以打开<span class=\"addr\">{2}.local</span>如果手机找不到这个名字，请用 {3}。",netOwn:"猫头鹰正在使用它自己的 Wi-Fi，所以手机每次都要先断开家里的 Wi-Fi。",netChg:"更换 Wi-Fi",netCon:"连接家里的 Wi-Fi",
+ okH:"猫头鹰已连接到 {1}",ok1:"让手机重新连接 <b>{1}</b>，并等到连接成功",ok2:"在浏览器中打开这个地址",okIp:"如果打不开，请试试 {1}。",okBtn:"打开猫头鹰的页面",
+ netHome:"猫头鹰已连接到 <b>{1}</b>。连着这个 Wi-Fi 的手机都可以打开<span class=\"addr\">{2}.local</span>如果手机找不到这个名字，请用 {3}。",netOwn:"你正在通过猫头鹰自己的 Wi-Fi <b>{1}</b> 直接使用它。",useDir:"直接使用，不接入家里的网络",useYes:"是的，直接使用",leaveQ:"猫头鹰会断开家里的 Wi-Fi，并忘记它的密码。然后请让手机连接 <b>{1}</b>。",netChg:"更换 Wi-Fi",netCon:"连接家里的 Wi-Fi",
  shHome:"连上同一个 Wi-Fi，用手机相机扫这个二维码，页面就会打开。",shOwn:"用手机相机扫这个二维码，加入猫头鹰的 Wi-Fi。页面会自动打开。",qrHide:"隐藏二维码",wSaved:"已保存。猫头鹰会重启，稍后恢复连接。",wJoin:"已保存。现在请用新密码连接 {1}。",
  addI:"<li>在 Safari 中点<b>共享</b></li><li>点<b>添加到主屏幕</b></li>",addA:"<li>在 Chrome 中点<b>三个点</b></li><li>点<b>添加到主屏幕</b></li>",addB:"<li>iPhone：<b>共享</b>，然后<b>添加到主屏幕</b></li><li>Android：<b>三个点</b>，然后<b>添加到主屏幕</b></li>",
  fx0:"常亮",fx1:"彩虹",fx2:"飞行",fx3:"滑翔",fx4:"呼吸",fx5:"余烬",fx6:"闪烁",fx7:"极光",
@@ -335,16 +380,16 @@ zh:{name:"中文",html:"zh-Hans",auto:"本页为自动翻译，未经人工校�
  move:"效果",speed:"速度",depth:"对比度",single:"单独设置每个灯的颜色",singleP:"每只翅膀有 7 个灯。1 让翅膀抬起，7 让翅膀放平。先选一个灯，再在上面选颜色。",hexL:"颜色代码",
  bal:"平衡和眨眼",wingL:"左翅膀",wingR:"右翅膀",blinkL:"自动眨眼",about:"大约间隔",
  share:"在另一部手机上打开",qrShow:"显示二维码",addBtn:"把猫头鹰放到主屏幕",lang:"语言",more:"更多",
- noPh:"不用手机",noPh1:"接通电源，然后在 3 秒内断开再接通：切换到下一个场景。快速重复可以继续往后切换。",noPh2:"仅当你的猫头鹰在引脚 3 上装了额外的按钮时才有。背板后面的 BOOT 按钮功能相同。",
+ noPh:"不用手机",noPh1:"接通电源，然后在 3 秒内断开再接通：切换到下一个场景。快速重复可以继续往后切换。",noPh2:"仅当你的猫头鹰在引脚 3 上装了额外的按钮时才有。BOOT 按钮（通过背板上的小孔按）功能相同。",
  b1:"按钮，按 1 次",b1t:"下一个场景",b2:"按 2 次",b2t:"扇翅膀",b3:"按 3 次",b3t:"开灯或关灯",bH:"按住",bHt:"变亮或变暗",b8:"按 8 次",b8t:"重置所有 Wi-Fi 设置",
- own:"猫头鹰自己的 Wi-Fi",own1:"用于第一次启动，以及家里的 Wi-Fi 不可用的时候。",own2:"如果更改名称或密码，猫头鹰背面的二维码就不能用了。在背板后面的电路板上按 BOOT 按钮 8 次，可以恢复原来的名称和密码。",ownPw:"<b>现在用的还是初始密码。</b>猜到密码的人都能控制这盏灯。",ssid:"名称",newPw:"新密码，至少 8 个字符",wSave:"保存并重启",
+ own:"猫头鹰自己的 Wi-Fi",own1:"用于第一次启动、直接使用，以及家里的 Wi-Fi 不可用的时候。",own2:"如果更改名称或密码，猫头鹰背面印的文字就不对了。通过背板上的小孔按 BOOT 按钮 8 次，可以恢复原来的名称和密码。",ownPw:"<b>现在用的还是初始密码。</b>猜到密码的人都能控制这盏灯。",ssid:"名称",newPw:"新密码，至少 8 个字符",wSave:"保存并重启",
  first:"初始场景",firstP:"恢复新猫头鹰的 8 个场景。Wi-Fi 和其他设置不变。",firstB:"恢复 8 个初始场景",firstQ:"<b>全部 8 个场景都会被替换，包括你自己做的。</b>这个操作无法撤销。",firstY:"是的，替换全部 8 个",cancel:"取消",
  power:"功率上限",powP:"只用于功率较小的 USB 电源适配器。如果猫头鹰闪烁或重启，请选择更低的上限。",powN:"现在：<span id=\"ma\">0</span> mA。",limit:"上限",
  test:"检查 LED",testP:"每次用白光点亮一对灯。第 1 对应该让翅膀抬起，第 7 对应该让翅膀放平，并且和预览在同一侧。如果不是，请使用下面的开关。",prevP:"上一对",back:"返回",tOff:"关闭",nextP:"下一对",next:"下一个",stop:"停止检查",swLR:"左右对调",swUD:"上下对调",
  keep:"外观已更改",keepB:"保存为场景",saveT:"保存这个外观",nameL:"名称",slotL:"替换哪个场景",saveB:"保存场景",wifiT:"连接 Wi-Fi",setup:"设置",qrA:"二维码")PAGE"
 #if MIC
 R"PAGE(,
- fx8:"节拍",fx9:"音量",mOn:"麦克风已打开",mic:"麦克风",mSw:"使用麦克风",mP1:"只用于“节拍”和“音量”这两种效果。只有正在显示其中一种时才会听，这时页面上方会出现红色标志。",mP2:"猫头鹰把声音变成音量和节拍，然后立刻丢弃。不录音，不保存，也不发送。",mAsk:"“节拍”和“音量”会跟随音乐，需要用到猫头鹰的麦克风，而麦克风现在是关闭的。",mYes:"打开麦克风",mPrev:"预览显示的是示例节拍，它听不到房间里的声音。",mBtn:"背板后面的 BOOT 按钮：")PAGE"
+ fx8:"节拍",fx9:"音量",mOn:"麦克风已打开",mic:"麦克风",mSw:"使用麦克风",mP1:"只用于“节拍”和“音量”这两种效果。只有正在显示其中一种时才会听，这时页面上方会出现红色标志。",mP2:"猫头鹰把声音变成音量和节拍，然后立刻丢弃。不录音，不保存，也不发送。",mAsk:"“节拍”和“音量”会跟随音乐，需要用到猫头鹰的麦克风，而麦克风现在是关闭的。",mYes:"打开麦克风",mPrev:"预览显示的是示例节拍，它听不到房间里的声音。",mBtn:"BOOT 按钮（通过背板上的小孔按）：")PAGE"
 #endif
 R"PAGE(}};
 function kept(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -372,48 +417,83 @@ R"PAGE(+2)PAGE"
 R"PAGE(,st=null,wing=[[],[]],eye=[],sel={s:"b",p:-1},tab="perform",test=-1,hold=0,touched=false;
 
 // ---- effects: same math as effects.h ----
-var PI=Math.PI;
+// these are for tuning, the same as at the top of effects.h
+var GAIN=[1.61,1.34,1.12,1,1.07,1.27,1.58],BOOST=1.3,FLIGHT=11,GLIDE=12,EMBERS=340,TWINKLE=1600,EMBERS_TOP=1.75,FLAP=740,FLAP_FADE=280,SHOCK_IN=95,SHOCK_HOLD=680,SHOCK_OUT=440;
+var PI=Math.PI,SPOT=.625;
+function clamp01(x){return Math.max(0,Math.min(1,x))}
 function smooth(x){return x*x*(3-2*x)}
 function cyc(t,p){return (t%p)/p}
 function hash(a,b){var h=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))&65535)/65535}
 function noise(t,p,s){var i=Math.floor(t/p),f=smooth((t%p)/p);return hash(i,s)*(1-f)+hash(i+1,s)*f}
+function noise2(t,n,s){var m=Math.pow(2,32-n),p=1<<n,i=t>>>n,f=smooth((t&(p-1))/p);return hash(i,s)*(1-f)+hash((i+1)%m,s)*f}
+function gained(c,g){var x=Math.max(c[0],c[1],c[2])*g;if(x>255)g*=255/x;return [c[0]*g,c[1]*g,c[2]*g]}
 function scaled(c,k){k=Math.max(0,Math.min(1,k));return [c[0]*k,c[1]*k,c[2]*k]}
 function mix(a,b,k){k=Math.max(0,Math.min(1,k));return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
 function hsv(h,s,v){h=(h-Math.floor(h))*6;var c=v*s,x=c*(1-Math.abs(h%2-1)),m=v-c,r=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return r.map(function(q){return (q+m)*255})}
 function toHsv(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,x=Math.max(r,g,b),k=x-Math.min(r,g,b),h=0;if(k>=.001)h=x===r?(g-b)/k:x===g?2+(b-r)/k:4+(r-g)/k;return [((h/6)%1+1)%1,x?k/x:0,x]}
 function hueShift(c,d){var q=toHsv(c);return q[1]*q[2]<.001?c:hsv(q[0]+d,q[1],q[2])}
-function spot(p,q){var d=Math.abs(p-q);return d<2?Math.pow(1-d/2,1.5):0}
-function flapPos(x){return x<.4?3-3*Math.cos(2*PI*x/.8):3+3*Math.cos(2*PI*(x-.4)/1.2)}
-function glidePos(t){var u=t%8000,q=2.5+2.4*(noise(t,2600,5)-.5);if(u<1900)q+=3.2*Math.sin(2*PI*u/950);return Math.max(0,Math.min(6,q))}
+function bell(d,n){var u=1-Math.abs(d)*n;return u>0?smooth(u):0}
+function spot(q,n){var o=[],a=0,b=0,p;q=Math.max(0,Math.min(6,q));for(p=0;p<7;p++){a+=o[p]=bell(p-q,n);b+=bell(p,n)}return o.map(function(v){return Math.min(1,v*b/a)})}
+function fastness(v){return smooth(clamp01((v-45)/33))}
+function narrow(f){return SPOT-(SPOT-.19)*f}
+// Flight
+var BEATS=262144*FLIGHT;
+function beatAt(t){var n=(t&16383)*FLIGHT;return [(t>>>14)*FLIGHT+(n>>>14),(n&16383)/16384]}
+function gliding(b){var h=hash(b>>>2,17);return (b&3)===3?h<.64:(b&3)===2&&h>=.64&&hash(b>>>2,29)<.72}
+function beatTop(b,f){return gliding(b)?1.95+.4*hash(b,41):.16+.44*hash(b,43)+1.05*f}
+function flightPos(t,w,f){
+ var q=beatAt(t),b=q[0],s=w?1:-1,x=q[1]+(noise2(t,12,53)-.5)*.022*s;if(x<0){x+=1;b=(b+BEATS-1)%BEATS}else if(x>=1){x-=1;b=(b+1)%BEATS}
+ var from=beatTop(b,f),to=beatTop((b+1)%BEATS,f),k=.27*(noise2(t,12,61)-.5)*s*(1-.5*f);
+ if(gliding(b))return from+(to-from)*smooth(x)+.32*Math.sin(PI*x)*(hash(b,47)-.3)+k;
+ var low=(gliding((b+BEATS-1)%BEATS)?5.75+.25*hash(b,59):5.2+.78*hash(b,59))-1.15*f,down=.31+.05*hash(b,67),up=down+.08;
+ if(x<down){x/=down;return from+(low-from)*smooth(x*(.4+.6*x))+k}
+ return x<up?low+.07*Math.sin(PI*(x-down)/.08)+k:low+(to-low)*smooth((x-up)/(1-up))+k}
+function glidePos(t,w){return Math.max(.3,Math.min(5.4,2.35+.64*(noise2(t,GLIDE,15)-.5)+.5*(noise2(t,GLIDE+1,27)-.5)+.64*(noise2(t,GLIDE,67)-.5)*(w?1:-1)+.26*(noise2(t,GLIDE-1,71+w*13)-.5)))}
+// the moves, age in ms
+function flapPos(a,w){var x=cyc(a+(w?16:0),FLAP);if(x<.34){x/=.34;return .18+5.64*smooth(x*(.4+.6*x))}return x<.42?5.82+.08*Math.sin(PI*(x-.34)/.08):5.82-5.64*smooth((x-.42)/.58)}
+function shockGlint(k){return .48*k*k}
+function shockPos(a,w,k){return 2.3-2.05*k+(a>120&&a<660?.22*smooth(clamp01((a-120)/90))*smooth(clamp01((660-a)/140))*Math.sin(2*PI*((a-120)/540*1.4+(w?.12:0))):0)}
+function shockLid(a){return a<=440||a>=660?1:a<530?1-.85*smooth((a-440)/90):a<560?.15:.15+.85*smooth((a-560)/100)}
+function rate(k){var r=.25*Math.pow(16,k.speed/100);return k.fx===5?Math.min(r,EMBERS_TOP):r}
 function lvl(p){return p*p/1e4}
 function masterLvl(p){return .02+.98*lvl(p)}
 )PAGE"
 #if MIC
 R"PAGE(
 var music={on:0,beat:0,level:0,hit:false};
-function clamp01(x){return Math.max(0,Math.min(1,x))}
 function beatStep(m,beat,ms){if(beat)m.hit=true;if(m.hit){m.beat+=ms/90;if(m.beat>=1){m.beat=1;m.hit=false}}else m.beat=clamp01(m.beat-ms/380)}
-function musicLight(fx,p,m){return 1+(spot(p,fx===8?6*smooth(m.beat):6*(1-m.level))-1)*m.on}
+function musicLights(fx,m){return spot(fx===8?6*smooth(m.beat):6*(1-m.level),SPOT).map(function(v){return 1+(v-1)*m.on})}
 )PAGE"
 #endif
 R"PAGE(
-function fxPixel(k,c,w,p,t){
- var lv=1,d=k.depth/100,seed=w*7+p+1,s;
+function breath(t){var s=Math.sin(PI*cyc(t,4000));return s*s}
+function fxLight(k,c,w,p,t){                              // every light has its own life
+ var lv,d=k.depth/100,seed=w*7+p+1;
  switch(k.fx){
  case 1:return hsv(cyc(t,4000)+(6-p)/7,1,1);
- case 2:lv=spot(p,flapPos(cyc(t,960)));break;
- case 3:lv=spot(p,glidePos(t));break;
- case 4:s=Math.sin(PI*cyc(t,4000));lv=s*s;break;
- case 5:lv=.25+.75*noise(t,170,seed)*(.6+.4*noise(t,900,seed+50));lv=1-d*(1-lv);return [c[0]*lv,c[1]*lv*lv,c[2]*lv*lv];
- case 6:var tt=t+seed*397;s=hash(Math.floor(tt/900),seed)<.4?Math.sin(PI*cyc(tt,900)):0;return mix(scaled(c,1-.85*d),[255,255,255],s*s*.8);
- case 7:c=hueShift(c,(noise(t+p*500,1900,11+w)-.5)*.3);lv=.15+.85*noise(t+p*350,1300,23+w);break;
+ case 5:lv=1-d*(.75-.75*noise(t,EMBERS,seed)*(.6+.4*noise(t,900,seed+50)));return [c[0]*lv,c[1]*lv*lv,c[2]*lv*lv];
+ case 6:t+=seed*397;lv=hash(Math.floor(t/TWINKLE),seed)<.4?Math.sin(PI*cyc(t,TWINKLE)):0;return mix(scaled(c,1-.85*d),[255,255,255],lv*lv*.8);
+ case 7:return scaled(hueShift(c,(noise(t+p*500,1900,11+w)-.5)*.3),1-d*(.85-.85*noise(t+p*350,1300,23+w)))}
+ return c}
+function fxWing(k,cs,w,t){                                // the 7 lights of a wing
+ var l,f=fastness(k.speed),d=k.depth/100;
+ if(k.fx===2)l=spot(flightPos(t,w,f),narrow(f));
+ else if(k.fx===3)l=spot(glidePos(t,w),narrow(f));
+ else if(k.fx===4){l=breath(t);l=[l,l,l,l,l,l,l]}
  )PAGE"
 #if MIC
-R"PAGE(case 8:case 9:lv=musicLight(k.fx,p,music);break;)PAGE"
+R"PAGE(else if(k.fx>7)l=musicLights(k.fx,music);)PAGE"
 #endif
 R"PAGE(
- default:return c}
- return scaled(c,1-d*(1-lv))}
+ return cs.map(function(c,p){return l?scaled(c,1-d*(1-l[p])):fxLight(k,c,w,p,t)})}
+function gain(k,p){return GAIN[p]*(k.fx===2||k.fx===3?BOOST:1)}
+function fxEye(k,c,e,t){
+ var lv,s=e?1:-1,q;
+ if(k.fx===2){q=beatAt(t);if(gliding(q[0]))lv=.8+(.1+.08*(noise2(t,12,61)-.5)*s)*Math.sin(PI*q[1]);else{lv=q[1]<.55?Math.sin(PI*q[1]/.55):0;lv=.8+.2*lv*lv}}
+ else if(k.fx===3)lv=.82+.1*noise2(t,GLIDE,83)+.08*(noise2(t,GLIDE,67)-.5)*s;
+ else if(k.fx===4)lv=.35+.65*breath(t);
+ else return c;
+ return scaled(c,1-k.depth/100*(1-lv))}
 function lid(a){return a<120?1-smooth(a/120):a<170?0:a<300?smooth((a-170)/130):1}
 
 // ---- the lamp on the wall: 1 canvas pixel = 1.25 mm ----
@@ -440,7 +520,8 @@ function lamp(L,E,cx){
   var a=Math.min(1,Math.pow(m/255,.4)),f=c.map(function(v){return Math.round(v/m*255)}),g=cx.createRadialGradient(X,Y,1,X,Y,20);
   cx.fillStyle="rgba("+f+","+a+")";cx.beginPath();EYES[e].forEach(function(q){cx.lineTo(q[0],q[1])});cx.closePath();cx.fill();
   cx.globalCompositeOperation="lighter";g.addColorStop(0,"rgba("+f+","+a*.5+")");g.addColorStop(1,"rgba("+f+",0)");cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,20,0,7);cx.fill();cx.globalCompositeOperation="source-over"}}
-cv.onclick=function(ev){if(!st||!ready)return;var b=cv.getBoundingClientRect(),k=Math.min(b.width/663,b.height/438),x=(ev.clientX-b.left-(b.width-663*k)/2)/k,y=(ev.clientY-b.top-(b.height-438*k)/2)/k;
+cv.onclick=function(ev){if(!st||!ready)return;var b=cv.getBoundingClientRect(),o=cv.parentNode.getBoundingClientRect(),r=$("tapRing");r.style.left=ev.clientX-o.left+"px";r.style.top=ev.clientY-o.top+"px";r.classList.add("on");setTimeout(function(){r.classList.remove("on")},240);
+ var k=Math.min(b.width/663,b.height/438),x=(ev.clientX-b.left-(b.width-663*k)/2)/k,y=(ev.clientY-b.top-(b.height-438*k)/2)/k;
  for(var e=0;e<2;e++)if(Math.abs(x-EYE[e][0])<16&&Math.abs(y-EYE[e][1])<18){go("design");return pick("e",e)}
  var w=x<331.5?0:1,best=0,bp=-1,mx=Math.floor((w?663-x:x)/3),my=Math.floor(y/3);
  for(var p=0;p<7;p++){var sum=0;for(var i=0;i<cell[p].length;i++){var q=cell[p][i],X=q%MW,Y=(q-X)/MW;if(Math.abs(X-mx)<=2&&Math.abs(Y-my)<=2)sum+=amt[p][i]}if(sum>best){best=sum;bp=p}}
@@ -454,31 +535,41 @@ function sample(dt){beatT+=dt;var hit=beatT>=600;if(hit)beatT-=600;beatStep(musi
 )PAGE"
 #endif
 R"PAGE(
-var T=0,last=0,blinkAt=[-1e9,-1e9],flapAt=-1e9,flapMix=0,shockAt=-1e9,showAt=-1e9,nextB=0;
+var T=0,last=0,blinkAt=[-1e9,-1e9],flapAt=-1e9,flapMix=0,shockAt=-1e9,shockMix=0,showAt=-1e9,nextB=0,seenL=null,seenE=null,oldL,oldE,fadeAt=-1e9,live=-1,liveAt=0;
+var calm=matchMedia("(prefers-reduced-motion:reduce)");     // then only the preview of the lamp itself moves
 function draw(now){
  requestAnimationFrame(draw);
  if(!st||!ready||now-last<30)return;var dt=Math.min(100,now-last);last=now;
- T+=dt*.25*Math.pow(16,st.speed/100);
+ T+=dt*rate(st);
 )PAGE"
 #if MIC
 R"PAGE( sample(dt);
 )PAGE"
 #endif
-R"PAGE( flapMix=Math.max(0,Math.min(1,flapMix+(now-flapAt<1800?dt:-dt)/150));
+R"PAGE( flapMix=clamp01(flapMix+(now-flapAt<3*FLAP-FLAP_FADE?dt:-dt)/FLAP_FADE);shockMix=clamp01(shockMix+(now-shockAt<SHOCK_HOLD?dt/SHOCK_IN:-dt/SHOCK_OUT));
  if(st.blink&&now>nextB){if(nextB)blinkAt=[now,now];nextB=now+st.blinkSec*(600+Math.random()*900)}
- var M=masterLvl(st.master),ft=(now-flapAt)/650,sx=(now-shockAt)/900,sh=sx<1?1-smooth(sx):0,t=Math.floor(T),L=[],E=[],only=now-showAt<900&&tab==="design"?targets():null;
- for(var w=0;w<2;w++)for(var p=0;p<7;p++){
-  var c=[0,0,0];
-  if(test>=0)c=w===Math.floor(test/7)&&p===test%7?[200,200,200]:c;
-  else if(only){if(only.some(function(q){return q[0]===w&&q[1]===p})){c=wing[w][p];if(c[0]+c[1]+c[2]<30)c=[60,60,60]}}
-  else if(st.on){c=fxPixel(st,wing[w][p],w,p,t);
-   if(flapMix)c=mix(c,scaled(st.fx===1?c:wing[w][p],spot(p,flapPos(ft-Math.floor(ft)))),smooth(flapMix));
-   if(sh)c=mix(c,[255,255,255],sh*.85);
-   c=scaled(c,lvl(w?st.rb:st.lb)*M)}
-  L.push(c)}
- for(var e=0;e<2;e++){var o=lid(now-blinkAt[e]),br=lvl(st.eb);if(sh){br+=(1-br)*sh;o=1}
-  E.push(only?(only.some(function(q){return q[0]==="e"&&q[1]===e})?eye[e]:[0,0,0]):st.on&&test<0?scaled(eye[e],br*M*o):[0,0,0])}
- lamp(L,E,cx);
+ var M=masterLvl(st.master),fl=smooth(flapMix),sh=smooth(shockMix),gl=shockGlint(sh),t=Math.floor(T),L=[],E=[],only=now-showAt<900&&tab==="design"?targets():null;
+ for(var w=0;w<2;w++){
+  var lit=st.on&&test<0&&!only,cs=lit&&fxWing(st,wing[w],w,t),fp=lit&&fl&&spot(flapPos(now-flapAt,w),SPOT),sp=lit&&sh&&spot(shockPos(now-shockAt,w,sh),.45);
+  for(var p=0;p<7;p++){
+   var c=[0,0,0],own;
+   if(test>=0)c=w===Math.floor(test/7)&&p===test%7?[200,200,200]:c;
+   else if(only){if(only.some(function(q){return q[0]===w&&q[1]===p})){c=wing[w][p];if(c[0]+c[1]+c[2]<30)c=[60,60,60]}}
+   else if(lit){c=cs[p];own=st.fx===1?c:wing[w][p];
+    if(fl)c=mix(c,scaled(own,fp[p]),fl);
+    if(sh)c=mix(c,scaled(mix(own,[255,248,232],gl),sp[p]),sh);
+    c=gained(c,lvl(w?st.rb:st.lb)*M*gain(st,p))}
+   L.push(c)}}
+ for(var e=0;e<2;e++){var o=lid(now-blinkAt[e]),br=lvl(st.eb),ec=fxEye(st,eye[e],e,t);
+  if(fl)ec=mix(ec,eye[e],.4*fl);
+  if(sh){ec=mix(ec,mix(eye[e],[255,250,235],gl*.6),sh);br+=(1-br)*sh;o+=(shockLid(now-shockAt)-o)*sh}
+  E.push(only?(only.some(function(q){return q[0]==="e"&&q[1]===e})?eye[e]:[0,0,0]):st.on&&test<0?scaled(ec,br*M*o):[0,0,0])}
+ if(now-fadeAt<300){var fk=smooth(clamp01((now-fadeAt)/300));L=L.map(function(c,i){return mix(oldL[i],c,fk)});E=E.map(function(c,i){return mix(oldE[i],c,fk)})}
+ seenL=L;seenE=E;lamp(L,E,cx);
+ // the card of the scene that is on moves too, 20 times a second, a copy of the big picture. The others stand still
+ var card=tab==="perform"&&!touched&&st.on&&st.fx&&!calm.matches?st.scene:-1;
+ if(card!==live){if(live>=0){picKey[live]="";thumb(live,st.scenes[live])}live=card}
+ if(live>=0&&now-liveAt>48){liveAt=now;pics[live].getContext("2d").drawImage(cv,22/.6,34/.6,332/.6,210/.6,0,0,332,210)}
  if(!$("wifiSheet").hidden){var m=$("mini").getContext("2d");m.fillStyle="#030304";m.fillRect(0,0,663,300);m.drawImage(cv,0,95,663,300,0,0,663,300)}}
 
 // ---- a small picture of each scene ----
@@ -489,14 +580,15 @@ function thumb(i,s){var k=s.fx+s.c+ready;if(!ready||picKey[i]===k)return;picKey[
 R"PAGE(if(s.fx>7)at=s.fx===8?1.6:2.4;)PAGE"
 #endif
 R"PAGE(
+ var sp=at>=0&&spot(at,SPOT);
  for(var w=0;w<2;w++)for(var p=0;p<7;p++){var q=p<3?mix(c[0],c[1],p/3):mix(c[1],c[2],(p-3)/3);
-  if(s.fx===1)q=hsv((6-p)/7,1,1);if(at>=0)q=scaled(q,spot(p,at)*2);else q=scaled(q,.8);
-  if(s.fx===6)q=hash(p,w+9)<.35?mix(q,[255,255,255],.7):scaled(q,.6);if(s.fx===5)q=scaled(q,.35+.65*hash(p,w+3));if(s.fx===7)q=hueShift(q,(hash(p,w+4)-.5)*.3);L.push(q)}
+  if(s.fx===1)q=hsv((6-p)/7,1,1);if(sp)q=scaled(q,sp[p]*2);else q=scaled(q,.8);
+  if(s.fx===6)q=hash(p,w+9)<.35?mix(q,[255,255,255],.7):scaled(q,.6);if(s.fx===5)q=scaled(q,.35+.65*hash(p,w+3));if(s.fx===7)q=hueShift(q,(hash(p,w+4)-.5)*.3);L.push(gained(q,GAIN[p]))}
  var g=pics[i].getContext("2d");g.save();g.setTransform(.6,0,0,.6,-22,-34);lamp(L,[c[3],c[3]],g);g.restore()}
 // the page takes the color of the light that is on
 function glow(){var c=st.on?(st.fx===1?[255,181,46]:mix(wing[0][1],wing[0][5],.5)):[179,172,184],q=toHsv(c);if(q[2]<.1)q=[.1,.8,1];
  c=hsv(q[0],Math.min(q[1],.72),1);while(.3*c[0]+.59*c[1]+.11*c[2]<150)c=mix(c,[255,255,255],.12);
- document.documentElement.style.setProperty("--glow","rgb("+c.map(Math.round)+")")}
+ c=c.map(Math.round);document.documentElement.style.setProperty("--glow","rgb("+c+")");document.documentElement.style.setProperty("--g",c+"")}
 
 // ---- talking to the owl ----
 var queue={},busy=false,misses=0,linkIs="wait";
@@ -533,7 +625,7 @@ function show(){
  $("showBox").hidden=!st.show;$("blinkBox").hidden=!st.blink;$("speedBox").hidden=!st.fx;$("depthBox").hidden=st.fx<2;$("rainbowNote").hidden=st.fx!==1;
  $("passNote").hidden=!st.defPass;$("swapLR").setAttribute("aria-checked",!!(st.layout&1));$("swapUD").setAttribute("aria-checked",!!(st.layout&2));$("limit").value=st.limit;if($("limit").selectedIndex<0){$("limit").add(new Option(tr("ma",st.limit),st.limit));$("limit").value=st.limit}
  all("#fx button").forEach(function(b,i){b.setAttribute("aria-pressed",i===st.fx)});
- st.scenes.forEach(function(s,i){var b=$("scenes").children[i];b.lastChild.textContent=sceneName(s.name);thumb(i,s);b.setAttribute("aria-pressed",i===st.scene&&!touched);
+ st.scenes.forEach(function(s,i){var b=$("scenes").children[i];b.querySelector("span").textContent=sceneName(s.name);b.classList.toggle("moving",s.fx>0);if(i!==live)thumb(i,s);b.setAttribute("aria-pressed",i===st.scene&&!touched);
   var o=$("slot").options[i];var x=i+1+". "+sceneName(s.name);if(o.textContent!==x)o.textContent=x});slotNote();
  $("keep").hidden=!touched||tab!=="design";network();
 )PAGE"
@@ -549,29 +641,35 @@ function targets(){var o=[];if(sel.s==="e"){[0,1].forEach(function(e){if(sel.p<0
  else [0,1].forEach(function(w){if(sel.s==="b"||+sel.s===w)for(var p=0;p<7;p++)if(sel.p<0||sel.p===p)o.push([w,p])});return o}
 function get(t){return t[0]==="e"?eye[t[1]]:wing[t[0]][t[1]]}
 function pick(s,p){if((s==="e")!==(sel.s==="e")&&p===undefined)p=-1;sel={s:s,p:p===undefined?sel.p:p};showAt=performance.now();picked()}
+function syncPairs(){
+ if(!eye.length)return;var box=$("pair");
+ Array.prototype.forEach.call(box.children,function(b,i){
+  var c=sel.s==="e"?(i===0?mix(eye[0],eye[1],.5):eye[i-1]):(i===0?mix(wing[0][0],wing[0][6],.5):wing[sel.s==="1"?1:0][i-1]);
+  if(c)b.style.setProperty("--c","rgb("+c.map(Math.round)+")")})}
 function picked(){
  var ts=targets(),n=sel.s==="e"?[tr("both"),tr("eyeL"),tr("eyeR")]:[tr("all"),"1","2","3","4","5","6","7"],box=$("pair");
- if(box.children.length!==n.length){box.innerHTML="";n.forEach(function(x,i){var b=document.createElement("button");b.textContent=x;b.onclick=function(){pick(sel.s,i-1)};box.appendChild(b)})}
+ if(box.children.length!==n.length){box.innerHTML="";n.forEach(function(x,i){var b=document.createElement("button"),t=document.createElement("span");t.textContent=x;b.append(t,document.createElement("i"));b.onclick=function(){pick(sel.s,i-1)};box.appendChild(b)})}
  Array.prototype.forEach.call(box.children,function(b,i){b.setAttribute("aria-pressed",i-1===sel.p);if(sel.s!=="e")b.setAttribute("aria-label",i?tr(i===1?"lUp":i===7?"lFlat":"lN",i):tr("lAll"))});
  all("#side button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===sel.s)});
- if(eye.length&&!drag)knobs(get(ts[0]))}
+ syncPairs();if(eye.length&&!drag)knobs(get(ts[0]))}
 var drag=false,H=0;
 function knobs(c){var q=toHsv(c);if(q[1]*q[2]>.01)H=q[0];slide("hue",Math.round(H*359),"");slide("white",Math.round((1-q[1])*100),Math.round((1-q[1])*100)+"%");slide("light",Math.round(q[2]*100),Math.round(q[2]*100)+"%");
  $("white").style.setProperty("--track","linear-gradient(90deg,#"+hex(hsv(H,1,1))+",#fff)");$("light").style.setProperty("--track","linear-gradient(90deg,#000,#"+hex(hsv(H,q[1],1))+")");
- if($("hex")!==document.activeElement)$("hex").value="#"+hex(c)}
+ swatch(c);if($("hex")!==document.activeElement)$("hex").value="#"+hex(c)}
+function swatch(c){var x=hex(c);all("#sw button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.x===x)})}
 function edited(){touched=true;$("keep").hidden=tab!=="design"}
 function color(c){if(!st)return;edited();targets().forEach(function(t){if(t[0]==="e")eye[t[1]]=c.slice();else wing[t[0]][t[1]]=c.slice()});
- set("colors",wing[0].concat(wing[1],eye).map(hex).join(""))}
+ syncPairs();set("colors",wing[0].concat(wing[1],eye).map(hex).join(""))}
 ["hue","white","light"].forEach(function(id){$(id).oninput=function(){drag=true;H=$("hue").value/359;var s=1-$("white").value/100;if(id==="hue"&&s<.05){s=1;$("white").value=0}
  var v=$("light").value/100;if(id!=="light"&&v<.05){v=1;$("light").value=100}
- var c=hsv(H,s,v);color(c);$("hex").value="#"+hex(c);$("white").parentNode.querySelector("output").textContent=$("white").value+"%";$("light").parentNode.querySelector("output").textContent=$("light").value+"%";
+ var c=hsv(H,s,v);color(c);swatch(c);$("hex").value="#"+hex(c);$("white").parentNode.querySelector("output").textContent=$("white").value+"%";$("light").parentNode.querySelector("output").textContent=$("light").value+"%";
  $("white").style.setProperty("--track","linear-gradient(90deg,#"+hex(hsv(H,1,1))+",#fff)");$("light").style.setProperty("--track","linear-gradient(90deg,#000,#"+hex(hsv(H,s,1))+")")};
  $(id).onchange=function(){drag=false}});
 $("hex").onchange=function(){var m=/^#?([0-9a-f]{6})$/i.exec(this.value.trim());if(!m)return say(tr("hexBad"));color(rgb(m[1]));this.blur();knobs(rgb(m[1]))};
 
-"FF2A00 FF7000 FFB400 FFE678 64FF14 00FF8C 00D2FF 0050FF 7828FF FF28C8 FFFFFF 000000".split(" ").forEach(function(x){var b=document.createElement("button");b.style.background="#"+x;b.onclick=function(){var c=rgb(x);color(c);knobs(c)};$("sw").appendChild(b)});   // names: c0 to c11
+"FF2A00 FF7000 FFB400 FFE678 64FF14 00FF8C 00D2FF 0050FF 7828FF FF28C8 FFFFFF 000000".split(" ").forEach(function(x){var b=document.createElement("button");b.style.background="#"+x;b.dataset.x=x;b.onclick=function(){var c=rgb(x);color(c);knobs(c)};$("sw").appendChild(b)});   // names: c0 to c11
 for(var i=0;i<FXN;i++)(function(i){var b=document.createElement("button");b.onclick=function(){if(!st)return;st.fx=i;edited();show();set("fx",i)};$("fx").appendChild(b)})(i);
-for(var i=0;i<8;i++)(function(i){var b=document.createElement("button");b.className="scene";pics[i]=document.createElement("canvas");pics[i].width=332;pics[i].height=210;b.appendChild(pics[i]);b.appendChild(document.createElement("span"));b.onclick=function(){touched=false;post("/api/scene",{load:i}).then(function(){$("slot").value=i;$("name").value=st.scenes[i].name}).catch(oops)};$("scenes").appendChild(b);$("slot").add(new Option(i+1,i))})(i);
+for(var i=0;i<8;i++)(function(i){var b=document.createElement("button");var f=document.createElement("div"),d=document.createElement("i");b.className="scene";f.className="scene-foot";d.className="fx-dot";pics[i]=document.createElement("canvas");pics[i].width=332;pics[i].height=210;f.append(document.createElement("span"),d);b.append(pics[i],f);b.onclick=function(){touched=false;if(seenL&&!calm.matches){oldL=seenL;oldE=seenE;fadeAt=performance.now()}post("/api/scene",{load:i}).then(function(){$("slot").value=i;$("name").value=st.scenes[i].name}).catch(oops)};$("scenes").appendChild(b);$("slot").add(new Option(i+1,i))})(i);
 Object.keys(UNIT).forEach(function(k){$(k).oninput=function(){if(!st)return;st[k]=+this.value;if(k!=="master"&&k!=="showSec")edited();slide(k,st[k],k==="speed"?speedText(st[k]):undefined);set(k,st[k])}});
 ["blink","show"].forEach(function(k){$(k).onclick=function(){if(!st)return;st[k]=st[k]?0:1;show();set(k,st[k])}});
 $("power").onclick=function(){if(!st)return;st.on=st.on?0:1;show();set("on",st.on)};
@@ -584,7 +682,7 @@ $("micSw").onclick=function(){mic(!st.mic)};$("micYes").onclick=function(){mic(t
 #endif
 R"PAGE(
 all("#side button").forEach(function(b){b.onclick=function(){pick(b.dataset.s)}});
-all("[data-do]").forEach(function(b){b.onclick=function(){var a=b.dataset.do,n=performance.now();if(a==="blink")blinkAt=[n,n];if(a==="wink")blinkAt[0]=n;if(a==="flap")flapAt=flapMix?n-(n-flapAt)%650:n;if(a==="startle")shockAt=n;post("/api/do",{a:a}).catch(oops)}});
+all("[data-do]").forEach(function(b){b.onclick=function(){var a=b.dataset.do,n=performance.now();if(a==="blink")blinkAt=[n,n];if(a==="wink")blinkAt[0]=n;if(a==="flap")flapAt=flapMix?n-(n-flapAt)%FLAP:n;if(a==="startle"&&!(shockMix&&n-shockAt<SHOCK_HOLD))shockAt=n-shockMix*SHOCK_IN;post("/api/do",{a:a}).catch(oops)}});
 function slotNote(){$("slotNote").textContent=tr("repl",sceneName(st.scenes[$("slot").value].name))}
 $("slot").onchange=slotNote;
 $("keepBtn").onclick=function(){$("slot").value=st.scene;slotNote();$("name").value=st.scenes[st.scene].name;$("saveSheet").hidden=false;$("name").focus()};
@@ -644,8 +742,9 @@ all("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
 // ---- home Wi-Fi: the owl joins it once, then http://filin.local always works ----
 function esc(s){var d=document.createElement("i");d.textContent=s;return d.innerHTML}
 var netSeen="";
-function network(){var k=st.home+"|"+st.homeSsid+"|"+st.ip+"|"+st.host;if(k===netSeen)return;netSeen=k;
- $("netText").innerHTML=st.home?tr("netHome",esc(st.homeSsid),esc(st.host),esc(st.ip)):tr("netOwn");
+function network(){var k=st.home+"|"+st.homeSsid+"|"+st.ip+"|"+st.host+"|"+st.ownSsid;if(k===netSeen)return;netSeen=k;
+ $("netText").innerHTML='<b class="now">'+tr(st.home?"way1":"way2")+"</b>"+(st.home?tr("netHome",esc(st.homeSsid),esc(st.host),esc(st.ip)):tr("netOwn",esc(st.ownSsid)));
+ $("ownQ").innerHTML=tr("leaveQ",esc(st.ownSsid));askOwn(false);
  $("netBtn").textContent=tr(st.home?"netChg":"netCon");$("netBtn").className=st.home?"wide":"wide main";
  $("shareText").textContent=tr(st.home?"shHome":"shOwn");
  $("qr").hidden=true;$("qrBtn").textContent=tr("qrShow");$("addBtn").hidden=!st.home;addTip()}
@@ -656,19 +755,29 @@ function addTip(force){
 $("addDone").onclick=function(){kept("filinAdd","1");$("addTip").hidden=true};
 $("addBtn").onclick=function(){go("perform");addTip(true)};
 function sheet(on){$("wifiSheet").hidden=!on}
-$("netBtn").onclick=function(){sheet(true);nets()};
+function askOwn(on){$("ownAsk").hidden=!on;$("ownBtn").hidden=on||!st.home}
+$("ownBtn").onclick=function(){askOwn(true);$("ownYes").scrollIntoView({block:"center"})};$("ownNo").onclick=function(){askOwn(false)};
+$("ownYes").onclick=function(){post("/api/home",{own:2}).then(function(){askOwn(false);sheet(true);direct(true)}).catch(oops)};
+$("netBtn").onclick=function(){asking=false;sheet(true);nets()};
 var view=null;   // draws the step that is open, again after a change of the language
-function step(html,wire){view=function(){$("step").innerHTML=html();if(wire)wire()};view()}
+function step(html,wire){view=function(){$("step").innerHTML=html();$("mini").classList.toggle("ways",!!$("way1"));if(wire)wire()};view()}
 function redraw(){if(!view)return;var old=all("#step input").map(function(e){return [e.id,e.value,e.type]});view();
  old.forEach(function(o){var e=$(o[0]);if(e){e.value=o[1];e.type=o[2]}});if($("see"))$("see").setAttribute("aria-checked",$("hp").type==="text")}
+var asking=false;   // the first screen is open: at home or direct
+function ways(){asking=true;
+ step(function(){return "<h1>"+tr("wayH")+'</h1><button class="way" id="way1"><span class="mark">'+tr("wayM")+"</span><b>"+tr("way1")+"</b><span>"+tr("way1p")+'</span></button><button class="way" id="way2"><b>'+tr("way2")+"</b><span>"+tr("way2p",esc(st.ownSsid))+"</span></button><p>"+tr("wayN")+"</p>"},
+  function(){$("way1").onclick=nets;$("way2").onclick=function(){post("/api/home",{own:1}).then(direct).catch(oops)}})}
+function direct(left){   // a saved home Wi-Fi that is only missing now: the owl goes back to it. left: it has just been forgotten
+ step(function(){return "<h1>"+tr("dirH")+'</h1><div role="status"><p>'+(st.homeSsid&&!left?tr("dirS",esc(st.homeSsid)):tr("dirP"))+"</p><p>"+tr("dirN",esc(st.ownSsid))+"</p><p>"+tr("dirQ")+'</p></div><button class="main wide" id="dirOk">'+tr("addOk")+"</button>"},
+  function(){$("dirOk").onclick=function(){sheet(false)}})}
 function nets(){
  var got=null,tries=0;
  function fill(){if(!got||!$("nets"))return;var list=got.list||[];
   $("nets").innerHTML="";list.forEach(function(n){var b=document.createElement("button"),g=n.r>-60?3:n.r>-72?2:1;b.className="net";b.innerHTML="<span>"+esc(n.s)+"</span><i aria-label=\""+tr("signal",g)+"\">"+[1,2,3].map(function(x){return "<b class=\""+(x<=g?"y":"")+"\" style=\"height:"+x*5+"px\"></b>"}).join("")+"</i>";b.onclick=function(){password(n.s,n.l)};$("nets").appendChild(b)});
   var o=document.createElement("button");o.className="net";o.textContent=tr(list.length?"other":"none");o.onclick=function(){password("",1)};$("nets").appendChild(o);
   var h=document.createElement("p");h.textContent=tr("ghz");$("nets").appendChild(h)}
- step(function(){return "<h1>"+tr("cnH")+"</h1><p>"+tr("cnP")+'</p><div id="nets"><p role="status">'+tr("look")+'</p></div><button class="text wide" id="skip">'+tr(st&&st.home?"cancel":"useOwn")+"</button>"},
-  function(){$("skip").onclick=function(){sheet(false);if(!st.home)post("/api/home",{own:1}).catch(oops)};fill()});
+ step(function(){return "<h1>"+tr("cnH")+"</h1><p>"+tr("cnP")+'</p><div id="nets"><p role="status">'+tr("look")+'</p></div><button class="text wide" id="skip">'+tr(asking?"back":"cancel")+"</button>"},
+  function(){$("skip").onclick=function(){if(asking)ways();else sheet(false)};fill()});
  (function ask(){call("/api/scan").then(function(r){return r.json()}).then(function(j){if(!$("nets"))return;
   if(j.busy&&tries++<15)return setTimeout(ask,800);
   got=j;fill()}).catch(oops)})()}
@@ -693,7 +802,7 @@ function joined(s,ip,host){
   function(){$("open").onclick=function(){location.href="http://"+host+".local/"}})}
 
 // ---- after a change of the language: the texts that the script has written ----
-function fit(){all(".grid4").forEach(function(g){g.classList.remove("two");if(all("#"+g.id+" button").some(function(b){return b.scrollWidth>b.clientWidth}))g.classList.add("two")})}   // long words: 2 in a row
+function fit(){all(".grid4").forEach(function(g){g.classList.remove("two");if(all("#"+g.id+" button").some(function(b){var r=document.createRange();r.selectNodeContents(b);return r.getBoundingClientRect().width>b.clientWidth-8}))g.classList.add("two")})}   // long words: 2 in a row
 function relabel(){
  $("link").textContent=tr(linkIs);$("qrBtn").textContent=tr($("qr").hidden?"qrShow":"qrHide");testText();
  all("#fx button").forEach(function(b,i){b.textContent=tr("fx"+i)});all("#sw button").forEach(function(b,i){b.title=tr("c"+i);b.setAttribute("aria-label",b.title)});
@@ -701,7 +810,7 @@ function relabel(){
  $("pair").innerHTML="";netSeen="";fit();if(st){$("ma").textContent=st.ma;show()}else picked();if(!$("wifiSheet").hidden)redraw()}
 addEventListener("resize",fit);
 
-var asked=false,take0=take;take=function(j){take0(j);if(!asked){asked=true;if(!j.home&&!j.ownOk){sheet(true);nets()}}};
+var asked=false,take0=take;take=function(j){take0(j);if(!asked){asked=true;if(!j.home&&!j.ownOk){sheet(true);ways()}}};
 speak(lang);go("perform");poll();setInterval(poll,2000);requestAnimationFrame(draw);
 </script>
 </body>

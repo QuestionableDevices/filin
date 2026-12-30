@@ -131,7 +131,7 @@ for _ in range(3):   # a busy PC drops frames, which looks like a jump: a real o
     if max(jumps)<.75: break
 ok('flap has no jumps',len(jumps)>1000 and max(jumps)<.75,(len(jumps),max(jumps)))
 ok('flap still swings the wing',min(part(v,6) for _,v in seen)<.05 and min(part(v,0) for _,v in seen)<.05)
-ok('scene is back after the flap',seen[-1][1]==full)
+ok('scene is back after the flap',max(abs(a-b) for a,b in zip(seen[-1][1],full))<=1)   # 1: dithering
 # fault 2: the lowest brightness must still give light, in the scenes as they are delivered. A side set to 0 stays dark
 dark=[]
 for i in (0,2,3,4,5,6,7):
@@ -147,8 +147,8 @@ shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); p=run()
 # all light math keeps the part below one step, down to the output. At master 20 few steps are left
 fine=lambda: req('/__fine')
 req('/api/scene',{'load':7}); req('/api/set',{'master':20,'lb':80,'rb':80,'eb':80,'blink':0}); time.sleep(.8); s=req('/api/state')
-col=[int(s['colors'][i:i+2],16) for i in range(0,96,2)]; f=fine(); want=[c*.64*(.02+.98*.04) for c in col]
-ok('dim light is exact before rounding',max(abs(a-b) for a,b in zip(f,want))<.001,(f,want))
+col=[int(s['colors'][i:i+2],16) for i in range(0,96,2)]; f=fine(); G=[1.61,1.34,1.12,1,1.07,1.27,1.58]; want=[c*.64*(.02+.98*.04)*(G[i//3%7] if i<42 else 1) for i,c in enumerate(col)]
+ok('dim light is exact before rounding, with the factor of each wing light',max(abs(a-b) for a,b in zip(f,want))<.001,(f,want))
 v=px(); out=v['7']+v['6']+v['5']; ok('output is the rounded fine value',all(abs(a-b)<=1 for a,b in zip(out,f)),(out,f))
 def climb(i):   # how many levels light i of the left wing takes in 1 s, output and fine
     a=set(); b=set(); t0=time.time()
@@ -235,13 +235,20 @@ shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); air(CASA); p=run()
 signals('all white and bright',{'on':1,'master':100,'lb':100,'rb':100,'eb':100,'fx':0,'blink':0,'colors':'FFFFFF'*16})
 p.kill(); t=open('run/log').read(); ok('no memory errors in part 10','runtime error' not in t,t[-500:])
 
-# ==== PART 11: on the home Wi-Fi: the name filin.local, no password for everybody, redirects. ====
+# ==== PART 11: the name filin.local on both Wi-Fis, and at home: no password for everybody, redirects. ====
 shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); air(CASA); p=run()
-ok('no name before the home Wi-Fi',radio()['mdns']=='' and state()['host']=='filin'); req('/api/home',{'ssid':'Casa','pass':'geheim123'}); ok('named filin',ends('ok') and radio()['mdns']=='filin' and req('/api/home')['host']=='filin')
+named=lambda host,where: soon(lambda:(lambda r:(r['mdns'],r['named'],r['starts']))(radio())==(host,where,1) and state()['host']==host)   # the name, where it answers, and started only once
+ok('filin.local on the own Wi-Fi',named('filin','own'),radio()); ok('there 4.3.2.1 stays: every name leads to it, unknown addresses too',radio()['dns']==1 and state()['ip']=='4.3.2.1' and moved('/generate_204')==(302,'http://4.3.2.1/'))
+req('/api/home',{'ssid':'Casa','pass':'falsch123'}); ok('a wrong password: the name stays on the own Wi-Fi',ends('pass') and named('filin','own'),radio()); req('/api/home',{'ssid':'Casa','pass':'geheim123'}); ok('named filin',ends('ok') and radio()['mdns']=='filin' and req('/api/home')['host']=='filin')
+ok('just joined: the name on both, still filin',named('filin','own+home'),radio()); skew(61000); ok('a minute later: only at home',named('filin','home'),radio())
 w=req('/api/wifi'); ok('at home the own password is not given out',w=={'ssid':'filin'} and 'filinlight' not in req('/api/state',raw=True)+req('/api/home',raw=True),w)
 ok('at home unknown addresses lead to /',moved('/hotspot-detect.html')==(302,'/'),moved('/x'))
 air(); time.sleep(.2); ok('back on the own Wi-Fi both are as before',moved('/x')==(302,'http://4.3.2.1/') and req('/api/wifi')['pass']=='filinlight')
-p.kill(); air(CASA,('mdns','filin',0)); p=run(); ok('a second owl is filin-2',soon(lambda:state()['host']=='filin-2') and soon(lambda:at()=='ok') and req('/api/home')['host']=='filin-2',state()['host'])
+skew(121000); ok('home Wi-Fi lost: the name on the own Wi-Fi again',named('filin','own'),radio())
+air(CASA); skew(121000); ok('home again: still filin',on('Casa') and named('filin','own+home'),radio())
+p.kill(); air(); p=run(); time.sleep(.6); a=radio(); skew(31000); ok('start without the home Wi-Fi: the name comes with the own one',a['starts']==0 and named('filin','own'),(a,radio()))
+p.kill(); os.remove('run/nvs_home'); air(CASA,('mdns','filin',0)); p=run(); a=named('filin','own'); req('/api/home',{'ssid':'Casa','pass':'geheim123'}); ok('a second owl: filin on its own Wi-Fi, filin-2 at home, and the page is told so',a and ends('ok') and req('/api/home')['host']=='filin-2' and named('filin-2','own+home'),radio())
+p.kill(); p=run(); ok('a second owl is filin-2',soon(lambda:state()['host']=='filin-2') and soon(lambda:at()=='ok') and req('/api/home')['host']=='filin-2',state()['host'])
 p.kill(); t=open('run/log').read(); ok('no memory errors in part 11','runtime error' not in t,t[-500:])
 
 # ==== PART 12: the page: same math as effects.h, web_page.h is up to date, icon. ====
@@ -265,13 +272,57 @@ h=req('/',raw=True); ok('power limit: the choices and the text',all(x in h for x
 w=subprocess.run(['node',H+'/host/wall.js',W+'page.html'],capture_output=True,text=True); ok('preview: faint light keeps its color',float((w.stdout.split() or ['99'])[0])<8,(w.stdout,w.stderr[-400:]))
 w=subprocess.run(['node',H+'/host/words.js','run/page0.html',W+'../../filin.ino'],capture_output=True,text=True,encoding='utf-8'); ok('languages: all keys, fixed names, language of the phone, note with the button to English',w.stdout.startswith('ok en ru zh '),(w.stdout,w.stderr[-600:]))
 ok('sideways: preview and controls side by side','@media(max-height:500px) and (min-width:640px){.wrap{max-width:none;display:grid' in h)
-ok('the page says who has the button','Only if your owl has the extra button on pin 3. The BOOT button behind the back panel does the same.' in h)
-ok('tab bar is solid',re.search(r'\nnav\{[^}]*background:#121014',h))
-ok('single lights: 4 in a row','#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}' in h)
+ok('tab title Filin; after joining: wait for the phone; the back has a text, no code',all(x in h for x in ('<title>Filin</title>','</b> and wait until it is connected"','</b> и подождите, пока он подключится"','</b>，并等到连接成功"','the text on the back of the lamp is no longer right','надпись на спине филина станет неверной','背面印的文字就不对了')) and not re.search('own2:"[^"]*(?:QR|二维码)',h) and 'code on the back' not in h)
+css=h[h.index('<style>'):h.index('</style>')].rstrip().split('\n'); ok('PC: owl left, controls right, tabs on top; the last rules, so nothing before them wins',css[-2].startswith('@media(min-width:900px) and (min-height:501px){') and '.wrap{max-width:1380px;display:grid;grid-template-columns:minmax(0,1fr) 456px' in css[-2] and 'nav{top:20px;bottom:auto' in css[-2] and css[-1].startswith('@media(min-width:900px) and (min-height:501px) and (hover:hover){#addTip,#addBtn{display:none}'),css[-2:])
+ok('the page says who has the button, and that BOOT is behind a hole',all(x in h for x in ('Only if your owl has the extra button on pin 3. The BOOT button, through its hole in the back panel, does the same.','Кнопка BOOT, через её отверстие в задней панели, делает','BOOT 按钮（通过背板上的小孔按）')) and not re.search('button behind the back|BOOT за задней|背板后面的 BOOT',both))
+ok('first screen: two ways, both as big buttons, the own Wi-Fi with its real name',h.count('<button class="way" id="way')==2 and all(x in h for x in ('Over your home Wi-Fi','Directly, without access to your home network','Через домашний Wi-Fi','way2:"Напрямую, без доступа в домашнюю сеть"','tr("way2p",esc(st.ownSsid))','{sheet(true);ways()}')) and 'useOwn' not in both)
+ok('Settings: which way is active, and from home to direct after a question',all(x in h for x in ('tr(st.home?"way1":"way2")','You use the owl directly, over its own Wi-Fi <b>{1}</b>.','Вы управляете филином напрямую, через его Wi-Fi <b>{1}</b>.','>Use it directly, without access to the home network<','useDir:"Напрямую, без доступа в домашнюю сеть"','The owl leaves your home Wi-Fi and forgets its password.','Филин выйдет из домашней сети и забудет её пароль.','<div id="ownAsk" style="margin-top:12px" hidden>','{own:2}')) and h.count('{own:2}')==1)
+ok('nothing on the page comes from the internet or goes there',set(re.findall(r'(?:https?:)?//[\w.-]+\.\w+',re.sub(r'(?m)(?:^|\s)//.*$','',both)))<={'http://filin.local'},re.findall(r'https?://[^"\' ]+',both))
+ok('icon: in the head and in the home screen tip',h.count('href="/icon.png"')==2 and h.count('src="/icon.png"')==1 and 'data:image/png' not in h)
+ok('older phones and heat: no color-mix, nothing see-through with blur','color-mix' not in both and 'backdrop-filter' not in both)
+ok('stage: black like the picture, above the shadow, soft edges',re.search(r'\n\.stage\{[^}]*z-index:3;[^}]*background:#000[;}]',h) and re.search(r'\nbody::after\{[^}]*z-index:2\}',h) and re.search(r'\ncanvas\.owl\{[^}]*-webkit-mask-image:[^}]*;mask-image:',h))
+ok('single lights: closed at the start, with color bars','<details id="single"><summary' in h and '#pair button i{' in h)
+ok('no light of the old kind on the page, no owl that is not there',not re.search('FAKE|Landing|Hunting',both))
+ok('tab bar is solid',re.search(r'\nnav\{[^}]*background:#[0-9a-f]{6};',h))
+ok('single lights: 4 in a row','#pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));' in h)
 ok('Color brightness, not Strength','>Color brightness <' in h and 'Strength' not in h)
 w=subprocess.run(['node',H+'/host/words.js','run/page1.html',W+'../../filin.ino'],capture_output=True,text=True,encoding='utf-8'); ok('languages, with a microphone',w.stdout.startswith('ok en ru zh '),(w.stdout,w.stderr[-600:]))
 ok('MIC 0: nothing about a microphone on the page',not re.search(r'(?i)\bmic|microphone|микрофон|麦克|music|"Beat"',h) and len(h)>50000,re.findall(r'(?i).{20}(?:\bmic|music).{20}',h))
 p.kill()
+
+# ==== PART 18: light movements: no jumps, at most 3 flashes a second, equal wing light, current limit, the moves. ====
+H=os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else ROOT+'/tools/test'
+b=subprocess.run(['g++','-std=gnu++17','-O2','-w','-pthread',H+'/host/motion.cpp','-o','hostmotion.exe','-static'],capture_output=True,text=True); ok('motion program builds',b.returncode==0,b.stderr[-400:])
+b=subprocess.run([os.path.abspath('hostmotion.exe')],capture_output=True,text=True); t=b.stdout.strip().split('\n')
+for l in t: ok('motion: '+' '.join(l.split()),l.endswith(' ok'))
+ok('motion: every movement was measured',b.returncode==0 and len(t)==10,b.stdout)
+shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); p=run(); fine=lambda: req('/__fine'); G=[1.61,1.34,1.12,1,1.07,1.27,1.58]
+WHITE={'colors':'FFFFFF'*16,'fx':0,'lb':80,'rb':80,'eb':80,'master':80,'blink':0,'limit':0,'depth':100}; req('/api/set',WHITE); time.sleep(.8); f=fine(); k=.64*(.02+.98*.64)
+ok('sliders at 80: every light has its factor',all(abs(f[i*3]-255*k*G[i%7])<.01 for i in range(14)) and abs(f[42]-255*k)<.01,f)
+req('/api/set',{'colors':'FF8000'*16,'lb':100,'rb':100,'master':100}); time.sleep(.2); f=fine(); ok('sliders at 100: a light stops at 255 and keeps its color, no other light is pulled down',all(abs(f[i*3]-255)<.01 and abs(f[i*3+1]-128)<.01 for i in range(14)),f)
+def flown(limit):
+    req('/api/set',{**WHITE,'fx':2,'lb':100,'rb':100,'eb':100,'master':100,'limit':limit}); time.sleep(.7); o=[]
+    for _ in range(300): f=fine(); o.append((sum(f[:42])*2+sum(f[42:]))*20/255); time.sleep(.004)
+    return max(o)
+a=flown(0); b=flown(400); ok('Flight: the current limit counts the factors and the boost',a>550 and 300<b<=400,(a,b))
+req('/api/set',{'limit':0}); req('/api/test',{'wing':0,'pair':0},raw=True); time.sleep(.1); v=px(); ok('LED check without the factors',v['7'][:3]==[90]*3 and sum(v['7'])==270 and sum(v['5']+v['6'])==0,v); U.urlopen(U.Request(B+'/api/test',data=b'off=1')).read()
+# the eyes take part: they change a little and never go dark
+req('/api/set',{**WHITE,'fx':2}); time.sleep(.8); e=[]; t0=time.time()
+while time.time()-t0<3: e.append(fine()[42])
+ok('Flight: the eyes live',min(e)>.75*255*k and max(e)>1.1*min(e),(min(e),max(e)))
+# Startle: comes in 95 ms, again and again, no jump, and the scene is back. Steady scene, so all that moves is the move
+req('/api/set',WHITE); time.sleep(.7); full=fine()
+for _ in range(3):   # a busy PC drops frames, which looks like a jump: a real one is there every time
+    seen=[]; asked=[0,.3,.85,.95]; t0=time.time()
+    while time.time()-t0<3:
+        if asked and time.time()-t0>=asked[0]: asked.pop(0); req('/api/do',{'a':'startle'})
+        seen.append((time.time(),fine()))
+    jumps=[max(abs(x-y) for x,y in zip(a,b)) for (ta,a),(tb,b) in zip(seen,seen[1:]) if tb-ta<.025]
+    if max(jumps)<110: break
+ok('Startle, also asked again: no jumps',len(jumps)>500 and max(jumps)<110,(len(jumps),max(jumps)))   # 95 ms are 6 frames
+ok('Startle: wings go up, eyes wide open, a blink',max(f[18] for _,f in seen)>=full[18] and min(f[18] for _,f in seen)<.05*full[18] and max(f[42] for _,f in seen)>1.4*full[42] and min(f[42] for _,f in seen)<.5*full[42],(full[18],full[42]))
+ok('the scene is back after Startle',seen[-1][1]==full)
+p.kill(); t=open('run/log').read(); ok('no memory errors in part 18','runtime error' not in t and 'Sanitizer' not in t,t[-500:])
 
 # ==== PART 13: settings saved by an older firmware, with two paired remotes in the bytes that are unused now. ====
 shutil.rmtree('run',ignore_errors=True); os.makedirs('run')
@@ -354,3 +405,30 @@ p.kill(); p=run_mic('beat'); ok('stays on after a power cut',soon(lambda:state()
 press(8,9); ok('off again after a Wi-Fi reset',soon(lambda:not os.path.exists('run/nvs_mic')),glob.glob('run/nvs_*')); p.kill(); p=run_mic('beat'); ok('and stays off',soon(lambda:state().get('mic')==0),state().get('mic'))
 req('/api/set',{'mic':1,'fx':8}); time.sleep(.2); req('/api/set',{'mic':0}); time.sleep(.2); ok('off at once when turned off',state()['mic']==0 and not ear()['runs'])
 p.kill(); t=open('run/log').read(); ok('no memory errors in part 17','runtime error' not in t and 'Sanitizer' not in t,t[-500:])
+
+# ==== PART 19: two ways: over the home Wi-Fi, or directly over the own one. ====
+import re
+root='../..' if os.path.exists('../../filin.ino') else ROOT; code=re.sub(r'//.*','',''.join(open(root+'/'+f,encoding='utf-8').read() for f in ('filin.ino','mic.h','effects.h')))
+shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); air(CASA); p=run(); s=state()
+ok('new lamp: asks, and the page knows the name of the own Wi-Fi',(s['ownOk'],s['homeSsid'],s['ownSsid'])==(0,'','filin'),s)
+s=req('/api/home',{'own':1}); ok('directly: saved',s['ownOk']==1 and os.path.exists('run/nvs_ownonly')); p.kill(); p=run(); s=state(); time.sleep(1)
+ok('directly: a restart keeps it, no home Wi-Fi is looked for',(s['ownOk'],s['home'],s['ip'],radio()['ap'],radio()['on'],radio()['busy'])==(1,0,'4.3.2.1',1,'',0),(s,radio()))
+U.urlopen(U.Request(B+'/api/wifi',data=b'ssid=My+%22owl%22&pass=geheim1234')).read(); time.sleep(1.4); p.poll(); p=run(); s=state(); ok('another name: the page knows it, and it still works directly',s['ownSsid']=='My "owl"' and s['ownOk']==1,s)
+p.kill(); shutil.rmtree('run',ignore_errors=True); os.makedirs('run'); air(CASA); p=run(); req('/api/home',{'ssid':'Casa','pass':'geheim123'}); a=ends('ok'); p.kill(); p=run(); ok('new lamp, over the home Wi-Fi: a restart keeps it',a and on('Casa') and state()['home']==1 and radio()['ap']==0)
+def data(): return b''.join(open(f,'rb').read() for f in glob.glob('run/nvs_*'))
+def direct(s): return s['ownOk']==1 and s['home']==0 and s['homeSsid']=='' and s['ip']=='4.3.2.1'
+ok('at home: name and password are saved, the page knows the own name',b'Casa' in data() and b'geheim123' in data() and state()['ownSsid']=='filin')
+r0=state()['rev']; s=req('/api/home',{'own':2}); a=radio(); ok('home to direct: the answer is out while the owl is still at home',s['home']==1 and a['on']=='Casa' and a['ap']==0,(s,a))
+ok('then the own Wi-Fi comes on and the home one is cut',soon(lambda:radio()['ap']==1 and radio()['on']=='' and radio()['dns']==1) and direct(state()) and state()['rev']>r0,(radio(),state()))
+ok('name and password of the home Wi-Fi are gone from the saved data',not os.path.exists('run/nvs_home') and b'Casa' not in data() and b'geheim123' not in data(),glob.glob('run/nvs_*'))
+ok('filin.local moves with it',soon(lambda:(lambda r:(r['mdns'],r['named'],r['starts']))(radio())==('filin','own',1)) and moved('/x')==(302,'http://4.3.2.1/'),radio())
+skew(125000); time.sleep(.8); ok('it does not go back, although the home Wi-Fi is there',radio()['on']=='' and radio()['busy']==0 and direct(state()),radio())
+p.kill(); p=run(); time.sleep(1); ok('a restart keeps it',direct(state()) and radio()['ap']==1 and radio()['on']=='' and radio()['busy']==0,(state(),radio()))
+req('/api/home',{'ssid':'Casa','pass':'falsch123'}); ok('direct to home, wrong password: stays on the own Wi-Fi',ends('pass') and direct(state()) and radio()['ap']==1 and not os.path.exists('run/nvs_home'),state())
+p.kill(); p=run(); ok('also after a restart',direct(state()) and radio()['ap']==1,state())
+req('/api/home',{'ssid':'Casa','pass':'geheim123'}); a=ends('ok'); p.kill(); p=run(); ok('direct to home, right password: kept',a and on('Casa') and state()['home']==1 and not os.path.exists('run/nvs_ownonly'))
+air(); time.sleep(.3); req('/api/home',{'own':2}); ok('also when the home Wi-Fi is missing just now',soon(lambda:radio()['ap']==1) and direct(state()) and not os.path.exists('run/nvs_home'))
+air(CASA); req('/api/home',{'own':2}); req('/api/home',{'ssid':'Casa','pass':'geheim123'}); ok('the last wish counts',ends('ok') and (time.sleep(1.2) or on('Casa')) and state()['home']==1,state())
+req('/api/home',{'ssid':'Next door','pass':'xxxxxxxx'}); req('/api/home',{'own':2}); ok('also in the middle of a try',soon(lambda:direct(state())) and radio()['busy']==0 and radio()['ap']==1 and at()=='none',(state(),radio()))
+ok('the firmware has nothing that could send to the internet',not re.search(r'HTTPClient|WiFiClient|NetworkClient|WiFiUDP|NetworkUDP|configTime|sntp|esp_http|hostByName|ArduinoOTA|HTTPUpdate|PubSub|getaddrinfo|\bsocket\(',code))
+p.kill(); t=open('run/log').read(); ok('no memory errors in part 19','runtime error' not in t and 'Sanitizer' not in t and 'BLOCKED' not in t,t[-500:])
