@@ -2,9 +2,9 @@
 
 Closing the back panel makes the connection. No loose wires cross the inside, and the panel comes off easily.
 
-![Left: plug, flat cable and board on the panel. Right: bridge with the box header in the body](../print/contacts.png)
+![Left: plug, flat cable and board on the panel. Middle: the two stops on the screw posts, blue. Right: bridge with the box header in the body](../print/contacts.png)
 
-**Not tried with real parts yet.** The sizes come from drawings of the standard parts, and copies can differ. Print `5_contact_bridge.stl` first and try the box header in it, then print the panel.
+**Test version.** Tried on printed test pieces: the panel closes, and the holder for the plug fits. Not confirmed yet: the stops for the bridge, and the bridge glued in with a wired plug. Copies of the standard parts can differ. Print `5_contact_bridge.stl` first and try the box header in it, then print the panel.
 
 ## Parts
 - **Plug FC-10P**, 2 x 5 contacts, 2.54 mm, without the strain relief clip. Drawing: 17.38 x 6.0 mm, about 10.4 mm high when closed. Heights from 9 to 11 mm fit
@@ -34,13 +34,16 @@ The slot of the box header and the key of the plug point **up**, so the panel ca
 ## Building it in
 ![Left: the open body from behind, with the bridge, the box header, the LED seats and the three cables. Right: the solder side of the box header with the numbers of its ten contacts](../guide/body.png)
 
-The numbers on the right follow the usual order of such a box header. They were not compared with a real part: the beeper wins over the picture.
+The numbers on the right follow the usual order of such a box header. Digits printed on the box header can be a mold number, not contact numbers. The beeper decides, not the digits and not the picture.
 
 1. Press the cable into the plug, flat in a vise. Leave the clip off.
-2. Put the plug into its holder on the panel, with a drop of glue at each end. Lead the cable under the two small bridges. Below the second bridge split the end of the cable: the 5V and G wires in one group, the three signal wires in the other. **The two groups cross there**, as in the picture. Then lead them **around the ESP seat**, one group on each side, and in to their pins from the side. **Keep all wires away from the lip:** the Wi-Fi antenna sits under it, and metal beside it can stop the Wi-Fi. Pins 20, 21 and 0 next to it stay empty. Twist the three 5V wires into one end, solder it and cover it with heat shrink tube, and do the same with the three G wires. Solder them to the ESP.
-3. Cut the solder pins of the box header to about 2 mm. Solder the three cables of the body to them. **Keep the middle of the head free: the light for the beams above the head crosses there.** Bend all wires flat against the back of the box header and lead them out to both sides, along the arms of the bridge to the screw posts. From there go forward along the outer wall of the head. Then lead the two LED cables down the front wall between the two LED seats and solder them to the lower end of the strips. Fix the wires with small drops of glue. Cut the wires for the LED seats 18 cm long, for the first eye 10 cm, between the two eyes 6 cm.
-4. Glue in the contact bridge. No measuring: slide it in from the wall side and push it **up** until both round notches touch the two screw posts. Its thick ends are then almost level with the front of the posts. Tape it and let the glue set.
-5. Line up the box header by gluing: push it onto the plug on the panel, put a little slow glue (epoxy) into the frame of the bridge, close the panel with its screws and let it set. Keep the glue away from the mouth of the box header.
-6. Open and close the panel a few times. It must go without force.
+2. Cut the solder pins of the box header to about 2 mm. Solder the three cables of the body to them. **Keep the middle of the head free: the light for the beams above the head crosses there.** Bend all wires flat against the back of the box header and lead them out to both sides, along the arms of the bridge to the screw posts. From there go forward along the outer wall of the head. Then lead the two LED cables down the front wall between the two LED seats and solder them to the lower end of the strips. Fix the wires with small drops of glue. Cut the wires for the LED seats 18 cm long, for the first eye 10 cm, between the two eyes 6 cm.
+3. Glue the box header into the contact bridge on the table. It goes in from the side without feet, with its mouth against the rim and its slot toward the head. Keep the glue out of the mouth.
+4. Try the bridge dry first. Then glue it against the stops of the two screw posts, with its four feet toward the panel and its arms toward the head. No glue on the feet or on the ends of the posts.
+5. Close the panel **without the plug** and screw it. It pushes the bridge level. Let the glue set.
+6. Open the panel. Put the plug into its holder on the panel, with a drop of glue at each end. Lead the cable under the two small bridges. Below the second bridge split the end of the cable: the 5V and G wires in one group, the three signal wires in the other. **The two groups cross there**, as in the picture. Then lead them **around the ESP seat**, one group on each side, and in to their pins from the side. **Keep all wires away from the lip:** the Wi-Fi antenna sits under it, and metal beside it can stop the Wi-Fi. Pins 20, 21 and 0 next to it stay empty. Twist the three 5V wires into one end, solder it and cover it with heat shrink tube, and do the same with the three G wires. Solder them to the ESP.
+7. Close the panel, the plug goes into the box header. Open and close it a few times. It must go without force.
+
+![Left: back panel, bridge and box header pulled apart, four feet toward the panel, arms toward the head, solder pins toward the room. Right: the two stops on the screw posts](../guide/bridge.png)
 
 The four small walls beside the cable are a place for a later extra. Leave them empty.

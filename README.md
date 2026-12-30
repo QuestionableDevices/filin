@@ -1,6 +1,6 @@
 <div align="center">
 
-# filin
+# Filin
 
 **An owl for your wall. Its wings are made of light.**
 
@@ -12,15 +12,15 @@
 
 </div>
 
-> **Test version, December 2026.** The software passes its tests on a PC. The newest version has not run on a real lamp yet. The new owl is checked only in the 3D model: it has not been printed as a whole, and nobody has measured its light or heat on a real one. If you build it now, you are one of the first. Something does not fit or work? Open an issue.
+> **Test version, December 2026.** The software passes its tests on a PC. The newest version has not run on a real lamp yet. The fits were tried on printed test pieces, and the first complete owl was printed on 29 December 2026. Some points are not confirmed yet, and nobody has measured the light on the wall or the heat in the body: see [what is tested](GUIDE.md#what-is-tested). If you build it now, you are one of the first. Something does not fit or work? Open an issue.
 
-By day filin is a small dark owl. In the evening 28 LEDs inside its body shine through narrow openings and draw wings, horns and tail feathers on the wall, about a meter wide. The wings can beat, glide and breathe. The eyes glow and blink.
+By day Filin is a small dark owl. In the evening 28 LEDs inside its body shine through narrow openings and draw wings, horns and tail feathers on the wall, about a meter wide. The wings can beat, glide and breathe. The eyes glow and blink.
 
 You print it, solder a few wires and control it from any phone. No app, no account, no cloud.
 
 | | |
 |---|---|
-| **Owl** | 23 cm high, about 230 g of plastic |
+| **Owl** | 23 cm high, about 240 g of plastic |
 | **Wings of light** | about 1 m wide |
 | **Lights** | 28 LEDs for the wings, 2 for the eyes |
 | **Board** | ESP32-C3 Super Mini |
@@ -29,15 +29,15 @@ You print it, solder a few wires and control it from any phone. No app, no accou
 
 ## See it
 
-![The owl beats its wings of light](pictures/wings.gif)
+![The owl beats its wings of light](pictures/wings.gif)<br>
 *The scene Flight. Calculated from the 3D files and the light effects in the software. Not a photo.*
 
 **Eight scenes are ready. You can change all of them.**
 
-![Eight scenes: Night owl, Flight, Glide, Snow owl, Embers, Aurora, Rainbow, Forest](pictures/eight_scenes.jpg)
+![Eight scenes: Night owl, Flight, Glide, Snow owl, Embers, Aurora, Rainbow, Forest](pictures/eight_scenes.jpg)<br>
 *One moment of each scene, calculated from the 3D files. Not photos.*
 
-![The owl with its wings of light above a sofa](pictures/room.jpg)
+![The owl with its wings of light above a sofa](pictures/room.jpg)<br>
 *How big it is: the owl is 23 cm high, the wings of light are about 1 m wide. Made with AI from the 3D model. Not a photo.*
 
 **[Turn the owl in 3D](3d/whole_owl.stl)** · [All parts in 3D](3D_MODELS.md) · [Files to edit (STEP)](3D_MODELS.md#files-to-edit)
@@ -58,7 +58,7 @@ The page comes from the owl itself. You open it in the browser of your phone, th
 
 ## How it works
 
-![Four pictures: each light throws the wings at another height](pictures/one_light.jpg)
+![Four pictures: each light throws the wings at another height](pictures/one_light.jpg)<br>
 *Calculated from the 3D files. Not photos.*
 
 The body has narrow openings on both sides, and the LEDs sit in a row behind them. Every LED shines through all openings at once, so **one light is one position of the wings**. The lowest light throws them up, the highest one throws them flat. When the light runs along the row, the wings beat. Nothing in the owl moves.
@@ -97,8 +97,6 @@ You need a 3D printer, a soldering iron and an evening or two. The [full guide](
 ## Who made it
 Idea, design decisions, building and testing: **Kre0L**. Two AI tools helped:
 - **Claude** (Anthropic): software, control page, 3D parts, light calculation and this guide
-- **Antigravity** (Google): pictures and first 3D shape of the new owl
+- **Antigravity** (Google): pictures and first 3D shape of the owl
 
 The software uses [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) (LGPL 3.0) and the [ESP32 Arduino core](https://github.com/espressif/arduino-esp32) (LGPL 2.1).
-
-If you build one, show it: open an issue with a photo.
