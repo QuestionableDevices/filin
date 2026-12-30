@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('filin, made from STL 4dc06d3204b0bd43'),'2;1');
-FILE_NAME('4_eye_covers.step','',('Kre0L'),(''),'','','CC BY-NC-SA 4.0');
+FILE_NAME('4_eye_covers.step','',('Kre0L'),(''),'','','CC BY-SA 4.0');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

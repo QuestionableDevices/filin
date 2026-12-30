@@ -47,4 +47,4 @@ Keep these places as they are, or the parts will not fit: LED seats, eye holes, 
 The license below is also for these files. If you share a changed part, name Kre0L.
 
 ## License
-[CC BY-NC-SA 4.0](LICENSE-3D) for all 3D files here, to print and to edit. Print, change and share, but do not sell.
+[CC BY-SA 4.0](LICENSE-3D) for all 3D files here, to print and to edit. Print, change, share and sell it. Name Kre0L, and share changed versions under the same license.

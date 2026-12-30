@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('filin, made from STL f3734a75805109f4'),'2;1');
-FILE_NAME('5_contact_bridge.step','',('Kre0L'),(''),'','','CC BY-NC-SA 4.0');
+FILE_NAME('5_contact_bridge.step','',('Kre0L'),(''),'','','CC BY-SA 4.0');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

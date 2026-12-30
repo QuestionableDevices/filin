@@ -92,7 +92,9 @@ You need a 3D printer, a soldering iron and an evening or two. The [full guide](
 | What | License | In short |
 |---|---|---|
 | Software | [MIT](LICENSE) | Use it as you like, keep the name in it |
-| 3D files, pictures and guide | [CC BY-NC-SA 4.0](LICENSE-3D) | Print, change and share it. Name Kre0L, share changes the same way. **Do not sell it** |
+| 3D files, pictures and guide | [CC BY-SA 4.0](LICENSE-3D) | Print, change, share and sell it. Name Kre0L, and share changed versions under the same license. |
+
+The names Filin and BQD and the logo may stay on the part as credit. Owls sold by others are not made, checked or supported by Kre0L. This is a test version: heat in the body has not been measured. If you sell it, its safety is your responsibility.
 
 ## Who made it
 Idea, design decisions, building and testing: **Kre0L**. Two AI tools helped:
